@@ -106,7 +106,7 @@ export interface SmartDraft {
   target: ShortcutTarget;
   /** Động từ đứng trước tên đích: "Tiếp tục" → "Tiếp tục — Buổi 2: Tìm nốt Đô". Không có → chỉ tên đích. */
   verb?: string;
-  /** Tên tự đặt (thay "verb — tên đích"), vd "Luyện lại nốt Pha". */
+  /** Tên tự đặt (thay "verb — tên đích"), vd "Luyện lại nốt Fa". */
   label?: string;
   /** Biểu tượng riêng; không có → biểu tượng của đích trong registry. */
   icon?: string;

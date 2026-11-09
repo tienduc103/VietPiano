@@ -5,7 +5,7 @@
 export type NoteValue = 'w' | 'h' | 'q' | '8' | '16';
 
 export const NOTE_VALUE_BEATS: Record<NoteValue, number> = { w: 4, h: 2, q: 1, '8': 0.5, '16': 0.25 };
-export const NOTE_VALUE_NAME: Record<NoteValue, string> = { w: 'tròn', h: 'trắng', q: 'đen', '8': 'móc đơn', '16': 'móc đôi' };
+export const NOTE_VALUE_NAME: Record<NoteValue, string> = { w: 'tròn', h: 'trắng', q: 'đen', '8': 'móc đơn', '16': 'móc kép' };
 
 /** Một vế: `count` hình nốt `value`, hoặc `beats` phách (không có `value`). */
 export type NoteValueTerm = { count: number; value: NoteValue } | { beats: number };

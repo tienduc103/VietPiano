@@ -79,6 +79,7 @@ export const PianoKeyboard = memo(function PianoKeyboard(props: Props) {
             type="button"
             aria-label={midiToLabel(m, labelStyle)}
             data-midi={m}
+            data-expected={props.expected === m || undefined}
             data-highlighted={props.highlighted?.has(m) || undefined}
             data-expected-extra={props.expectedExtra?.has(m) || undefined}
             onPointerDown={press(m)}
@@ -106,6 +107,7 @@ export const PianoKeyboard = memo(function PianoKeyboard(props: Props) {
           type="button"
           aria-label={midiToLabel(midi, labelStyle)}
           data-midi={midi}
+          data-expected={props.expected === midi || undefined}
           data-highlighted={props.highlighted?.has(midi) || undefined}
           data-expected-extra={props.expectedExtra?.has(midi) || undefined}
           onPointerDown={press(midi)}

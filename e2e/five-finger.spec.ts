@@ -73,7 +73,7 @@ test('tay trái C3–G3, Trung bình: ẩn tên nốt, vẫn hiện ngón; Tạm
   const expected = Number(await game(page).getAttribute('data-expected'));
   expect([48, 50, 52, 53, 55]).toContain(expected);
   await expect(page.getByTestId('five-target')).toContainText('Tay trái · ngón');
-  await expect(page.getByTestId('five-target')).not.toContainText(/Đô|Rê|Mi|Pha|Sol/);
+  await expect(page.getByTestId('five-target')).not.toContainText(/Đô|Rê|Mi|Fa|Sol/);
 
   await key(page, expected).click();
   await expect(game(page)).toHaveAttribute('data-step', '1');

@@ -279,13 +279,13 @@ describe('giáo trình "Khám phá nốt nhạc"', () => {
     for (const [p, caption] of [
       [clef, 'Nốt Sol trên dòng 2'],
       [lines, 'Đô – Mi – Sol – Si'],
-      [spaces, 'Rê – Pha – La – Đô cao'],
+      [spaces, 'Rê – Fa – La – Đô cao'],
     ] as const) {
       expect(p.illustration).toMatchObject({ zoom: 2, hideNames: true, caption });
     }
     // Rê không nằm trong khe: câu cho bé phải tách riêng Rê.
     expect(spaces.kids).toContain('Rê treo sát dưới dòng kẻ');
-    expect(spaces.kids).not.toMatch(/Rê, Pha/);
+    expect(spaces.kids).not.toMatch(/Rê, Fa/);
   });
 
   it('buổi đọc khuông: câu đố tên → khuông và khuông → phím đúng; đọc – đánh đủ 8 nốt Đô giữa → Đô cao', () => {
@@ -331,7 +331,7 @@ describe('giáo trình "Khám phá nốt nhạc"', () => {
   });
 
   it('thẻ nốt của danh sách buổi: đủ 7 nốt trắng', () => {
-    expect(Object.values(DISCOVERY_NOTE).map((n) => n.name)).toEqual(['Đô', 'Rê', 'Mi', 'Pha', 'Sol', 'La', 'Si']);
+    expect(Object.values(DISCOVERY_NOTE).map((n) => n.name)).toEqual(['Đô', 'Rê', 'Mi', 'Fa', 'Sol', 'La', 'Si']);
   });
 });
 
@@ -340,7 +340,7 @@ describe('hàm dựng của "Khám phá nốt nhạc"', () => {
     expect(noteName(60)).toBe('Đô giữa');
     expect(noteName(72)).toBe('Đô cao');
     expect(noteName(52)).toBe('Mi thấp');
-    expect(noteName(65)).toBe('Pha giữa');
+    expect(noteName(65)).toBe('Fa giữa');
     expect(() => noteName(61)).toThrow();
     expect(() => noteName(84)).toThrow();
   });

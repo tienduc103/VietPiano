@@ -36,7 +36,7 @@ describe('giáo trình bổ sung "Làm quen từng nốt"', () => {
   });
 
   it('đủ 7 nốt trắng Đô → Si, theo thứ tự, không còn nốt "sắp có"', () => {
-    expect(SUPPLEMENT_LESSONS.map((l) => SUPPLEMENT_NOTE[l.lessonId].name)).toEqual(['Đô', 'Rê', 'Mi', 'Pha', 'Sol', 'La', 'Si']);
+    expect(SUPPLEMENT_LESSONS.map((l) => SUPPLEMENT_NOTE[l.lessonId].name)).toEqual(['Đô', 'Rê', 'Mi', 'Fa', 'Sol', 'La', 'Si']);
     expect(SUPPLEMENT_LESSONS.map((l) => l.lessonId)).toEqual(['sup-c', 'sup-d', 'sup-e', 'sup-f', 'sup-g', 'sup-a', 'sup-b']);
     expect(SUPPLEMENT_UPCOMING).toEqual([]);
   });
@@ -54,7 +54,7 @@ describe('giáo trình bổ sung "Làm quen từng nốt"', () => {
   describe.each(SUPPLEMENT_NOTES.map((n, i) => [n.name, n, SUPPLEMENT_LESSONS[i]] as const))('bài %s', (name, note, lesson) => {
     const pages = lesson.activities[0].pages;
     const pc = note.midi % 12;
-    const NAME: Record<number, string> = { 4: 'Tròn', 2: 'Trắng', 1: 'Đen', 0.5: 'Móc đơn', 0.25: 'Móc đôi' };
+    const NAME: Record<number, string> = { 4: 'Tròn', 2: 'Trắng', 1: 'Đen', 0.5: 'Móc đơn', 0.25: 'Móc kép' };
     const quiz = (id: string) => lesson.exercises.find((e) => e.id === id) as ChoiceQuizExercise;
 
     it('trang đầu: khuông trường độ (có tên trường độ dưới từng nốt) + bàn phím, toàn nốt của bài', () => {
@@ -69,7 +69,7 @@ describe('giáo trình bổ sung "Làm quen từng nốt"', () => {
     });
 
     it('5 trang giới thiệu từng trường độ (một ô nhịp, phóng to), trang cuối = tổng hợp trường độ', () => {
-      const expected: [string, number, number][] = [['tròn', 4, 1], ['trắng', 2, 2], ['đen', 1, 4], ['móc đơn', 0.5, 8], ['móc đôi', 0.25, 16]];
+      const expected: [string, number, number][] = [['tròn', 4, 1], ['trắng', 2, 2], ['đen', 1, 4], ['móc đơn', 0.5, 8], ['móc kép', 0.25, 16]];
       expected.forEach(([dur, beats, count], i) => {
         const page = pages[i + 1];
         expect(page.title).toBe(`Đây là ${name} ${dur}`);
@@ -89,8 +89,8 @@ describe('giáo trình bổ sung "Làm quen từng nốt"', () => {
         ['1 nốt tròn = 4 phách', '1 nốt tròn = 2 nốt trắng'],
         ['2 nốt trắng = 1 nốt tròn', '1 nốt trắng = 2 nốt đen'],
         ['2 nốt đen = 1 nốt trắng', '1 nốt đen = 2 nốt móc đơn'],
-        ['2 nốt móc đơn = 1 nốt đen', '1 nốt móc đơn = 2 nốt móc đôi'],
-        ['2 nốt móc đôi = 1 nốt móc đơn', '4 nốt móc đôi = 1 nốt đen'],
+        ['2 nốt móc đơn = 1 nốt đen', '1 nốt móc đơn = 2 nốt móc kép'],
+        ['2 nốt móc kép = 1 nốt móc đơn', '4 nốt móc kép = 1 nốt đen'],
       ];
       expected.forEach((labels, i) => {
         const ill = pages[i + 1].moreIllustrations?.[0];
@@ -122,7 +122,7 @@ describe('giáo trình bổ sung "Làm quen từng nốt"', () => {
       expect(q.questions).toHaveLength(10);
       const asked = new Map<string, number>();
       for (const x of q.questions) {
-        expect(x.options).toEqual(['Tròn', 'Trắng', 'Đen', 'Móc đơn', 'Móc đôi']);
+        expect(x.options).toEqual(['Tròn', 'Trắng', 'Đen', 'Móc đơn', 'Móc kép']);
         if (x.illustration?.type !== 'staff') throw new Error('câu hỏi phải có khuông nhạc');
         const notes = lessonTimeline(pieceToLesson(x.illustration.piece, 'q'));
         expect(notes.every((n) => n.midiNote === note.midi && n.durationBeats === notes[0].durationBeats)).toBe(true);

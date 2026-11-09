@@ -15,10 +15,14 @@ import { TomatoHarvestScreen } from './screens/TomatoHarvestScreen';
 import { F1RacingScreen } from './screens/F1RacingScreen';
 import { SupplementScreen } from './screens/SupplementScreen';
 import { NoteDiscoveryScreen } from './screens/NoteDiscoveryScreen';
+import { MusicIntroScreen } from './screens/MusicIntroScreen';
+import { IntroLessonScreen } from './screens/IntroLessonScreen';
+import { NoteToolScreen } from './screens/NoteToolScreen';
 import { SongLibraryScreen } from './screens/SongLibraryScreen';
 import { FiveFingerScreen } from './screens/FiveFingerScreen';
 import { useCurriculum } from './store/curriculumStore';
 import { useProfiles } from './store/profileStore';
+import { useMusicIntro } from './store/musicIntroStore';
 import { AppVersionSide } from './components/AppVersion';
 import { FloatingMicNote } from './components/MicPanel';
 import { FloatingReloadButton } from './components/FloatingReloadButton';
@@ -44,6 +48,7 @@ export function App() {
   const activeProfileId = useProfiles((s) => s.activeId);
   useEffect(() => {
     void useCurriculum.getState().load(activeProfileId);
+    useMusicIntro.getState().load(activeProfileId);
   }, [activeProfileId]);
 
   return (
@@ -62,6 +67,9 @@ export function App() {
       {route.name === 'supplement' && <SupplementScreen />}
       {route.name === 'five-finger' && <FiveFingerScreen />}
       {route.name === 'note-discovery' && <NoteDiscoveryScreen />}
+      {route.name === 'music-intro' && <MusicIntroScreen />}
+      {route.name === 'music-intro-lesson' && <IntroLessonScreen lessonId={route.lessonId} placement={route.placement} />}
+      {route.name === 'note-tool' && <NoteToolScreen tab={route.tab} />}
       {route.name === 'practice' && <PracticeScreen lessonId={route.lessonId} />}
       {route.name === 'coach' && (
         <Suspense fallback={<div className="grid h-full place-items-center text-slate-500">Đang mở AI Piano Coach…</div>}>
@@ -70,7 +78,7 @@ export function App() {
       )}
       {route.name === 'settings' && <SettingsScreen section={route.section} />}
       {/* Màn hình Luyện tập tự đặt nút trong khung khuông nhạc (góc phải dưới có bàn phím ảo + nút điều khiển). */}
-      {route.name !== 'practice' && route.name !== 'lesson' && route.name !== 'note-hunter' && route.name !== 'flappy-note' && route.name !== 'balloon-pop' && route.name !== 'tomato-harvest' && route.name !== 'f1-racing' && route.name !== 'five-finger' && (
+      {route.name !== 'practice' && route.name !== 'lesson' && route.name !== 'note-hunter' && route.name !== 'flappy-note' && route.name !== 'balloon-pop' && route.name !== 'tomato-harvest' && route.name !== 'f1-racing' && route.name !== 'five-finger' && route.name !== 'music-intro-lesson' && route.name !== 'note-tool' && (
         <FloatingMicNote className="fixed right-[calc(12px+env(safe-area-inset-right,0px))] bottom-[calc(12px+env(safe-area-inset-bottom,0px))]" />
       )}
       <FloatingReloadButton />

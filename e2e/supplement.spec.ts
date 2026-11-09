@@ -47,9 +47,9 @@ test('giáo trình bổ sung — nốt Đô: giới thiệu → câu đố chọ
   const labels = page.getByTestId('intro-step').locator('text.score-label');
   await expect(labels).toHaveCount(18);
   await expect(labels.first()).toHaveText('Tròn');
-  await expect(labels.nth(13)).toHaveText('Mócđôi'); // hai dòng (tspan)
-  // Năm trang giới thiệu kỹ từng trường độ: Đô tròn, trắng, đen, móc đơn, móc đôi (một ô nhịp, phóng to).
-  const durationPages: [string, number][] = [['tròn', 1], ['trắng', 2], ['đen', 4], ['móc đơn', 8], ['móc đôi', 16]];
+  await expect(labels.nth(13)).toHaveText('Móckép'); // hai dòng (tspan)
+  // Năm trang giới thiệu kỹ từng trường độ: Đô tròn, trắng, đen, móc đơn, móc kép (một ô nhịp, phóng to).
+  const durationPages: [string, number][] = [['tròn', 1], ['trắng', 2], ['đen', 4], ['móc đơn', 8], ['móc kép', 16]];
   for (const [name, count] of durationPages) {
     await page.getByTestId('intro-next').click();
     await expect(page.getByTestId('step-title')).toHaveText(`Đây là Đô ${name}`);

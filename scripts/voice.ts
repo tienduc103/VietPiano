@@ -48,7 +48,12 @@ type Discovery = typeof import('../src/core/curriculum/content/discovery');
 const { module: discovery } = await runnerImport<Discovery>(join(root, 'src/core/curriculum/content/discovery.ts'), config);
 
 // Giáo trình chính + giáo trình bổ sung "Làm quen từng nốt" + "Khám phá nốt nhạc".
-const lines = [...new Set([...catalog.voiceLines(content.CURRICULUM), ...catalog.voiceLines(supplement.SUPPLEMENT), ...catalog.voiceLines(discovery.DISCOVERY)])];
+type Chapter = typeof import('../src/core/musicIntro/chapter');
+const { module: chapter } = await runnerImport<Chapter>(join(root, 'src/core/musicIntro/chapter.ts'), config);
+// Chương 0 "Khám phá âm nhạc và đàn piano": lời giảng tách câu như mọi câu khác.
+const introLines = chapter.introVoiceTexts().flatMap((t) => catalog.splitSentences(t));
+
+const lines = [...new Set([...catalog.voiceLines(content.CURRICULUM), ...catalog.voiceLines(supplement.SUPPLEMENT), ...catalog.voiceLines(discovery.DISCOVERY), ...introLines])];
 const fileOf = (line: string) => `${createHash('sha1').update(`${VOICE}|${RATE}|${line}`).digest('hex').slice(0, 12)}.mp3`;
 const exists = (f: string) => existsSync(join(audioDir, f)) && statSync(join(audioDir, f)).size >= MIN_BYTES;
 const missing = lines.filter((l) => !exists(fileOf(l)));

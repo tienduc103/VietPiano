@@ -18,7 +18,7 @@ export type HandChoice = BalloonHand | 'both';
 export type BalloonLabelStyle = 'letter' | 'solfege';
 
 export const MODE_INFO: Record<BalloonMode, { label: string; description: string; hands: readonly HandChoice[] }> = {
-  'one-hand': { label: '1 tay · 5 nốt', description: 'Đô Rê Mi Pha Sol một tay, thế Đô — chỉ cần đúng tên nốt', hands: ['right', 'left'] },
+  'one-hand': { label: '1 tay · 5 nốt', description: 'Đô Rê Mi Fa Sol một tay, thế Đô — chỉ cần đúng tên nốt', hands: ['right', 'left'] },
   'two-hands': { label: '2 tay · 5 nốt', description: 'Tay trái Đô3 → Sol3, tay phải Đô4 → Sol4 — chỉ cần đúng tên nốt', hands: [] },
   seven: { label: '1–2 tay · 7 nốt', description: 'Đủ 7 nốt Đô → Si (luồn ngón cái) — chỉ cần đúng tên nốt', hands: ['right', 'left', 'both'] },
   full: { label: '2 tay · full phím', description: 'Phím trắng Đô2 → Đô6 — phải đúng phím, đúng quãng tám (C2, C3, C4…)', hands: [] },
@@ -29,10 +29,10 @@ export const HAND_LABEL: Record<HandChoice, string> = { right: 'Tay phải', lef
 export type Letter = 'C' | 'D' | 'E' | 'F' | 'G' | 'A' | 'B';
 export const LETTERS: readonly Letter[] = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 /** Tên đọc của trò (theo cách gọi quen thuộc ở Việt Nam). */
-export const SOLFEGE: Record<Letter, string> = { C: 'Đô', D: 'Rê', E: 'Mi', F: 'Pha', G: 'Sol', A: 'La', B: 'Si' };
+export const SOLFEGE: Record<Letter, string> = { C: 'Đô', D: 'Rê', E: 'Mi', F: 'Fa', G: 'Sol', A: 'La', B: 'Si' };
 const WHITE_PCS = [0, 2, 4, 5, 7, 9, 11];
 
-/** Ngón theo thế tay: 5 nốt = thế Đô; 7 nốt = ngón gam Đô trưởng (tay phải luồn ngón cái ở Pha, tay trái bắc ngón 3 ở La). */
+/** Ngón theo thế tay: 5 nốt = thế Đô; 7 nốt = ngón gam Đô trưởng (tay phải luồn ngón cái ở Fa, tay trái bắc ngón 3 ở La). */
 const FINGERS: Record<BalloonHand, readonly Finger[]> = { right: [1, 2, 3, 1, 2, 3, 4], left: [5, 4, 3, 2, 1, 3, 2] };
 const FIVE_FINGERS: Record<BalloonHand, readonly Finger[]> = { right: [1, 2, 3, 4, 5], left: [5, 4, 3, 2, 1] };
 

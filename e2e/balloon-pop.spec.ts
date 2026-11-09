@@ -46,7 +46,7 @@ test('mục Trò chơi → Bóng bay (một màn, ⚙ Cài đặt): sai không n
   // Nút hiển thị xoay vòng: Đô Rê Mi → CDEFGAB → Hình nốt → ? → Đô Rê Mi.
   const display = page.getByTestId('balloon-display');
   await expect(display).toHaveAttribute('data-display', 'solfege');
-  await expect(key(page, 65)).toHaveText(/Pha/);
+  await expect(key(page, 65)).toHaveText(/Fa/);
   await expect(page.getByTestId('balloon-target-name')).not.toHaveText('?');
   await display.click();
   await expect(display).toHaveAttribute('data-display', 'letter');

@@ -116,6 +116,9 @@ src/core/            ← logic thuần TypeScript, KHÔNG import React; mọi th
                              Trò tự do (`ArcadeGameSpec`, mức chơi soạn sẵn ở `arcade.ts`, kỷ lục localStorage theo hồ sơ):
                              NoteSprintGame "Đua đọc nốt 60 giây" (sai trừ giây), EarFinderGame "Nghe nốt đoán phím" (cao hơn/thấp hơn),
                              "Thám tử quãng" (`intervals.ts` + KeyHuntGame), SteadyBeatGame "Giữ nhịp tim" (chấm khoảng giữa các lần gõ)
+  musicIntro/              Chương 0 "Khám phá âm nhạc và đàn piano" (route `music-intro`, `music-intro-lesson`, khối đầu màn Làm quen từng nốt) + "Công cụ Khám phá nốt" (route `note-tool`):
+                             xem docs/music-intro.md. Một nguồn dữ liệu MIDI + spelling + duration (`noteInfo`), `TimelinePlayer` trên `soundOutput`, `ReplayTracker` bọc `PracticeEngine`,
+                             nội dung bài CHỈ dữ liệu ở `chapter.ts`, lưu theo hồ sơ ở khoá localStorage riêng. Khuông ngắn `score/noteStaff.ts`; `LessonNote.tie` vẽ dấu nối trong `renderScore`
   noteHunter/              "Săn nốt" (`screens/NoteHunterScreen`, route `note-hunter`, `?screen=note-hunter`): bản nhạc tự chạy,
                              DỪNG ĐÚNG phách đầu mỗi nốt mục tiêu (người chơi chọn nốt, so theo MIDI) tới khi đánh đúng.
                              `songs.ts` bài = Lesson (3 bài riêng + bài hát một bè của thư viện) → `HunterNote` qua `lessonTimeline`
@@ -143,7 +146,7 @@ src/core/            ← logic thuần TypeScript, KHÔNG import React; mọi th
   balloonPop/              "Bóng bay nốt nhạc" (`screens/BalloonPopScreen`, route `balloon-pop`, `?screen=balloon-pop`): bóng mang tên nốt
                              bay lên THẲNG phía trên phím của nó (`keyCenterPercent`), đánh đúng → nổ, bay khỏi mép trên → mất mạng.
                              `notes.ts` chế độ 1 tay·5 nốt / 2 tay·5 nốt / 1–2 tay·7 nốt (chỉ so tên nốt CDEFGAB, `matchKey` = pitch class)
-                             / full phím (phím trắng C2–C6, đúng quãng tám); ngón thế Đô / ngón gam Đô trưởng; tên Đô Rê Mi Pha Sol La Si.
+                             / full phím (phím trắng C2–C6, đúng quãng tám); ngón thế Đô / ngón gam Đô trưởng; tên Đô Rê Mi Fa Sol La Si.
                              `BalloonPopGame` máy trạng thái ready/playing/paused/won/over: mỗi sự kiện nổ tối đa 1 quả (quả cao nhất khớp),
                              hai quả cùng `matchKey` không bay cùng lúc, `minIntervalMs` sau lần nổ; độ khó Dễ/Trung bình/Khó (số quả cùng lúc,
                              mạng, số bóng 40/60/80) × tốc độ Vừa/Nhanh; cứ 20 quả nhanh thêm 10% (`rampFactor`, tối đa ×1.5), đầu mỗi mốc

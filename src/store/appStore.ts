@@ -15,6 +15,9 @@ export type LessonStage = 'review' | 'game';
 /** Mở thẳng một trò trong mục Trò chơi (lối tắt): trò tự do theo mức chơi, hoặc trò của một buổi học. */
 export type GamesOpen = { type: 'arcade'; kind: ArcadeKind; variant: string } | { type: 'lesson'; lessonId: string; kind: GameKind };
 
+/** Chế độ của Công cụ Khám phá nốt. */
+export type NoteToolTab = 'explore' | 'compare' | 'melody' | 'ear' | 'challenge';
+
 export type Route =
   | { name: 'dashboard' }
   | { name: 'curriculum'; levelId?: string }
@@ -22,6 +25,12 @@ export type Route =
   | { name: 'supplement' }
   /** "Khám phá nốt nhạc": danh sách 11 buổi (buổi học mở bằng route `lesson`, lessonId "nd-…"). */
   | { name: 'note-discovery' }
+  /** Chương 0 "Khám phá âm nhạc và đàn piano" (đầu giáo trình Làm quen từng nốt). */
+  | { name: 'music-intro' }
+  /** Một bài của chương 0; `placement`: làm bài 0.7 như kiểm tra đầu vào. */
+  | { name: 'music-intro-lesson'; lessonId: string; placement?: boolean }
+  /** Công cụ Khám phá nốt (khác giáo trình "Khám phá nốt nhạc" 11 buổi). */
+  | { name: 'note-tool'; tab?: NoteToolTab }
   /** `stage`: mở thẳng phần Luyện tập / Trò chơi sau buổi (nút trên thẻ buổi học). */
   | { name: 'lesson'; lessonId: string; stage?: LessonStage }
   | { name: 'library' }
@@ -63,6 +72,8 @@ export function initialRoute(search = typeof location === 'undefined' ? '' : loc
   if (screen === 'curriculum') return { name: 'curriculum' };
   if (screen === 'supplement') return { name: 'supplement' };
   if (screen === 'note-discovery') return { name: 'note-discovery' };
+  if (screen === 'music-intro') return { name: 'music-intro' };
+  if (screen === 'note-tool') return { name: 'note-tool' };
   if (screen === 'games') return { name: 'games' };
   if (screen === 'note-hunter') return { name: 'note-hunter' };
   if (screen === 'flappy-note') return { name: 'flappy-note' };

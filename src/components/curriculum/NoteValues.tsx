@@ -23,7 +23,7 @@ const flagPath = (x: number, i: number): string => {
   return `M ${x} ${y} C ${x + 1} ${y + 10} ${x + 14} ${y + 14} ${x + 10} ${y + 28} C ${x + 11} ${y + 17} ${x + 4} ${y + 15} ${x} ${y + 12} Z`;
 };
 
-/** Một nhóm hình nốt vẽ bằng SVG (không cần font): móc đơn / móc đôi đứng cạnh nhau nối bằng gạch như trên khuông. */
+/** Một nhóm hình nốt vẽ bằng SVG (không cần font): móc đơn / móc kép đứng cạnh nhau nối bằng gạch như trên khuông. */
 function NoteGlyphs({ value, count }: { value: NoteValue; count: number }) {
   const flags = value === '8' ? 1 : value === '16' ? 2 : 0;
   const gap = flags > 0 ? 28 : 32;

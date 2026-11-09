@@ -10,6 +10,7 @@ import { Button, FullscreenButton, Icon } from '../components/ui';
 import { AppVersion } from '../components/AppVersion';
 import { useNoteCards } from '../components/balloonPop/useNoteCards';
 import type { Letter } from '../core/balloonPop/notes';
+import { ChapterZeroCards } from './MusicIntroScreen';
 
 /** Nốt quãng 4 (khoá Sol) cho hình nốt trên thẻ. */
 const LETTER_MIDI: Record<Letter, number> = { C: 60, D: 62, E: 64, F: 65, G: 67, A: 69, B: 71 };
@@ -56,7 +57,17 @@ export function SupplementScreen() {
           {kids ? 'Mỗi bài làm quen một nốt nhạc: xem hình, nghe tiếng, giải câu đố, tìm phím rồi chơi trò chơi!' : text(level.description)}
         </p>
 
-        <ol className="mt-6 grid gap-4 sm:grid-cols-3 lg:grid-cols-4" aria-label="Các nốt">
+        <section className="mt-6" aria-label="Chương 0" data-testid="chapter-zero">
+          <div className="mb-2 flex flex-wrap items-center gap-2">
+            <h2 className="flex-1 text-lg font-extrabold">Chương 0: Khám phá âm nhạc và đàn piano</h2>
+            <Button onClick={() => navigate({ name: 'music-intro' })} data-testid="open-music-intro">Xem chương và kỹ năng</Button>
+            <Button onClick={() => navigate({ name: 'note-tool' })} data-testid="supplement-open-note-tool">🔎 Công cụ Khám phá nốt</Button>
+          </div>
+          <ChapterZeroCards onOpen={navigate} />
+        </section>
+
+        <h2 className="mt-8 text-lg font-extrabold">Các nốt nhạc</h2>
+        <ol className="mt-3 grid gap-4 sm:grid-cols-3 lg:grid-cols-4" aria-label="Các nốt">
           {lessons.map((l) => {
             const note = SUPPLEMENT_NOTE[l.lessonId];
             const status = lessonStatus(l, records);

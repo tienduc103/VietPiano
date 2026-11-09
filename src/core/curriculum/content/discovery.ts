@@ -381,9 +381,9 @@ function staffLesson(): LessonDef {
     },
     {
       title: 'Nốt trong khe',
-      body: 'Rê treo sát dưới dòng 1; Pha, La, Đô cao nằm trong khe 1, 2, 3 — gọn giữa hai dòng kẻ.',
-      kids: 'Bạn Rê treo sát dưới dòng kẻ. Pha, La, Đô cao nằm gọn trong khe, giữa hai dòng kẻ.',
-      illustration: { type: 'staff', piece: bar44('D4 F4 A4 C5'), listen: true, hideNames: true, zoom: 2, caption: 'Rê – Pha – La – Đô cao' },
+      body: 'Rê treo sát dưới dòng 1; Fa, La, Đô cao nằm trong khe 1, 2, 3 — gọn giữa hai dòng kẻ.',
+      kids: 'Bạn Rê treo sát dưới dòng kẻ. Fa, La, Đô cao nằm gọn trong khe, giữa hai dòng kẻ.',
+      illustration: { type: 'staff', piece: bar44('D4 F4 A4 C5'), listen: true, hideNames: true, zoom: 2, caption: 'Rê – Fa – La – Đô cao' },
     },
     {
       title: 'Đô cao',
@@ -502,14 +502,14 @@ function reviewLesson(): LessonDef {
   const pages: IntroPage[] = [
     {
       title: 'Bản đồ các nốt',
-      body: 'Nhìn lại bản đồ: quanh nhóm 2 phím đen có Đô – Rê – Mi, quanh nhóm 3 phím đen có Pha – Sol – La – Si. Bài ôn trộn lẫn mọi nốt và không có gợi ý tên.',
-      kids: 'Nhóm hai phím đen: Đô, Rê, Mi. Nhóm ba phím đen: Pha, Sol, La, Si!',
+      body: 'Nhìn lại bản đồ: quanh nhóm 2 phím đen có Đô – Rê – Mi, quanh nhóm 3 phím đen có Fa – Sol – La – Si. Bài ôn trộn lẫn mọi nốt và không có gợi ý tên.',
+      kids: 'Nhóm hai phím đen: Đô, Rê, Mi. Nhóm ba phím đen: Fa, Sol, La, Si!',
       illustration: { type: 'keyboard', ...KEYS, labels: true, highlight: DISCOVERY_RANGE.slice(0, 7), listen: DISCOVERY_RANGE.slice(0, 7) },
     },
     {
       title: 'Các nốt trên khuông',
-      body: 'Trên khuông: Đô giữa ở dòng kẻ phụ, rồi cứ lên một bậc là nốt kế tiếp: Rê, Mi, Pha, Sol, La, Si, Đô cao.',
-      kids: 'Dòng, khe, dòng, khe… Đô, Rê, Mi, Pha, Sol, La, Si, Đô!',
+      body: 'Trên khuông: Đô giữa ở dòng kẻ phụ, rồi cứ lên một bậc là nốt kế tiếp: Rê, Mi, Fa, Sol, La, Si, Đô cao.',
+      kids: 'Dòng, khe, dòng, khe… Đô, Rê, Mi, Fa, Sol, La, Si, Đô!',
       illustration: { type: 'staff', piece: ladder(DISCOVERY_RANGE), listen: true },
     },
   ];
@@ -589,7 +589,7 @@ export const DISCOVERY: Curriculum = {
       availability: 'available',
       weeks: [
         { weekId: 'nd-w1', number: 1, title: 'Bàn phím và nhóm 2 phím đen', description: 'Phím trắng, phím đen, trầm – bổng; Đô, Rê, Mi.', lessonIds: idsOf('nd-w1') },
-        { weekId: 'nd-w2', number: 2, title: 'Nhóm 3 phím đen', description: 'Pha, Sol, La, Si.', lessonIds: idsOf('nd-w2') },
+        { weekId: 'nd-w2', number: 2, title: 'Nhóm 3 phím đen', description: 'Fa, Sol, La, Si.', lessonIds: idsOf('nd-w2') },
         { weekId: 'nd-w3', number: 3, title: 'Khuông nhạc và giai điệu', description: 'Đọc khuông Đô giữa → Đô cao, chơi giai điệu, ôn tập.', lessonIds: idsOf('nd-w3') },
       ],
       lessons: DISCOVERY_LESSONS,

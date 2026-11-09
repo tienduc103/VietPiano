@@ -104,16 +104,16 @@ export const SUPPLEMENT_NOTES: readonly SupplementNote[] = [
   },
   {
     letter: 'F',
-    name: 'Pha',
+    name: 'Fa',
     midi: 65,
     landmark: {
-      title: 'Pha nằm bên trái 3 phím đen',
-      body: 'Tìm một nhóm 3 phím đen: phím trắng ngay bên trái nhóm đó chính là nốt Pha.',
-      kids: 'Bạn Pha đứng ngay bên trái ba chị em phím đen.',
+      title: 'Fa nằm bên trái 3 phím đen',
+      body: 'Tìm một nhóm 3 phím đen: phím trắng ngay bên trái nhóm đó chính là nốt Fa.',
+      kids: 'Bạn Fa đứng ngay bên trái ba chị em phím đen.',
     },
     staff: {
-      body: 'Pha giữa (F4) nằm ở khe thứ nhất của khuông khoá Sol — giữa dòng kẻ 1 và dòng kẻ 2.',
-      kids: 'Bạn Pha nằm trong khe dưới cùng, giữa hai dòng kẻ.',
+      body: 'Fa giữa (F4) nằm ở khe thứ nhất của khuông khoá Sol — giữa dòng kẻ 1 và dòng kẻ 2.',
+      kids: 'Bạn Fa nằm trong khe dưới cùng, giữa hai dòng kẻ.',
     },
     finger: { n: 4, position: 'C' },
   },
@@ -214,13 +214,13 @@ const DURATIONS: { name: string; code: string; count: number; beats: string; equ
     kids: (n) => `Đây là ${n} móc đơn! Có một cái móc, chạy nhanh: hai bạn mới bằng một ${n} đen.`,
   },
   {
-    name: 'Móc đôi',
+    name: 'Móc kép',
     code: '16',
     count: 16,
     beats: '¼ phách',
     equations: [equals(2, '16', 1, '8'), equals(4, '16', 1, 'q')],
-    body: 'Nốt móc đôi: có hai móc (đứng cạnh nhau thì nối bằng hai gạch). Mỗi nốt một phần tư phách — bốn móc đôi bằng một nốt đen.',
-    kids: (n) => `Đây là ${n} móc đôi! Có hai cái móc, chạy nhanh nhất: bốn bạn mới bằng một ${n} đen.`,
+    body: 'Nốt móc kép: có hai móc (đứng cạnh nhau thì nối bằng hai gạch). Mỗi nốt một phần tư phách — bốn móc kép bằng một nốt đen.',
+    kids: (n) => `Đây là ${n} móc kép! Có hai cái móc, chạy nhanh nhất: bốn bạn mới bằng một ${n} đen.`,
   },
 ];
 const DURATION_NAMES = DURATIONS.map((d) => d.name);
@@ -235,10 +235,10 @@ function durationsStaff(pitch: string): Extract<Illustration, { type: 'staff' }>
   const p = pitch;
   return {
     type: 'staff',
-    // Móc đơn / móc đôi đứng sát nhau → đặt sau một nốt dài (trắng) để chữ hai dòng bên dưới không chạm nhau.
+    // Móc đơn / móc kép đứng sát nhau → đặt sau một nốt dài (trắng) để chữ hai dòng bên dưới không chạm nhau.
     piece: bar44(`${p}/w | ${p}/h ${p}/h | ${p} ${p} ${p} ${p} | ${p}/h ${p}/8 ${p}/8 ${p}/8 ${p}/8 | ${p}/h ${p}/16 ${p}/16 ${p}/16 ${p}/16 ${p}`),
     listen: true,
-    noteLabels: ['Tròn', 'Trắng', 'Trắng', ...Array(4).fill('Đen'), 'Trắng', ...Array(4).fill('Móc đơn'), 'Trắng', ...Array(4).fill('Móc đôi'), 'Đen'],
+    noteLabels: ['Tròn', 'Trắng', 'Trắng', ...Array(4).fill('Đen'), 'Trắng', ...Array(4).fill('Móc đơn'), 'Trắng', ...Array(4).fill('Móc kép'), 'Đen'],
   };
 }
 
@@ -338,7 +338,7 @@ function noteLesson(note: SupplementNote, index: number) {
     },
     {
       title: `Nốt ${name} dài, ngắn khác nhau`,
-      body: `Cùng là nốt ${name} nhưng hình nốt cho biết ngân dài bao lâu: nốt tròn 4 phách, nốt trắng 2 phách, nốt đen 1 phách, nốt móc đơn nửa phách, móc đôi một phần tư phách. Bấm Nghe mẫu để nghe.`,
+      body: `Cùng là nốt ${name} nhưng hình nốt cho biết ngân dài bao lâu: nốt tròn 4 phách, nốt trắng 2 phách, nốt đen 1 phách, nốt móc đơn nửa phách, móc kép một phần tư phách. Bấm Nghe mẫu để nghe.`,
       kids: `Bạn ${name} có nhiều chiếc áo: áo tròn ngân thật dài, áo móc đơn chạy thật nhanh!`,
       illustration: { ...durationsStaff(pitch), caption: `Các trường độ của nốt ${name}` },
     },
@@ -433,7 +433,7 @@ export const SUPPLEMENT: Curriculum = {
       title: 'Làm quen từng nốt',
       description: 'Mỗi buổi một nốt: giới thiệu có hình và tiếng đàn, câu đố chọn hình, luyện phím, rồi chơi trò tìm nốt.',
       availability: 'available',
-      weeks: [{ weekId: 'sup-w1', number: 1, title: 'Các nốt trắng', description: 'Đô, Rê, Mi, Pha, Sol, La, Si.', lessonIds: SUPPLEMENT_LESSONS.map((l) => l.lessonId) }],
+      weeks: [{ weekId: 'sup-w1', number: 1, title: 'Các nốt trắng', description: 'Đô, Rê, Mi, Fa, Sol, La, Si.', lessonIds: SUPPLEMENT_LESSONS.map((l) => l.lessonId) }],
       lessons: SUPPLEMENT_LESSONS,
     },
   ],

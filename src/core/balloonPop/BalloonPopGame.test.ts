@@ -61,9 +61,9 @@ describe('notes', () => {
     expect(matches('one-hand', c4, 61)).toBe(false);
   });
 
-  it('tên nốt CDEFGAB / Đô Rê Mi Pha Sol La Si', () => {
+  it('tên nốt CDEFGAB / Đô Rê Mi Fa Sol La Si', () => {
     expect(noteName(65, 'letter', false)).toBe('F');
-    expect(noteName(65, 'solfege', false)).toBe('Pha');
+    expect(noteName(65, 'solfege', false)).toBe('Fa');
     expect(noteName(48, 'solfege', true)).toBe('Đô3');
     expect(noteName(61, 'letter', true)).toBe('');
   });

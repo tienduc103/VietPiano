@@ -56,6 +56,8 @@ export interface LessonNote {
   harmony?: HarmonyNote[];
   /** Tay chơi nốt này — chỉ có ở bài hai tay. */
   hand?: Hand;
+  /** Nối (dấu nối) sang nốt ngay sau — cùng cao độ, kêu một lần (giai điệu tự tạo: nốt vắt qua vạch nhịp). */
+  tie?: boolean;
   /**
    * Dấu lặng (ký hiệu "R", `pitch` = "R", `midi` = -1). Chỉ dùng ở bài tiết tấu của giáo trình
    * (chấm bằng PerformanceTracker); bài thư viện không có dấu lặng vì PracticeEngine chờ từng nốt.

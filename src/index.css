@@ -318,3 +318,55 @@ input[type='range'] {
     animation: none;
   }
 }
+
+/* Công cụ Khám phá nốt + chương 0 */
+.note-tone-current,
+.note-tone-a {
+  color: var(--score-current);
+}
+.note-tone-b {
+  color: rgb(217 119 6);
+}
+.note-tone-muted {
+  opacity: 0.45;
+}
+.staff-zone {
+  fill: transparent;
+  stroke: none;
+  pointer-events: all;
+  cursor: pointer;
+}
+.staff-zone:hover {
+  fill: rgb(217 70 239 / 0.18);
+}
+@keyframes mi-beat-bar {
+  from {
+    width: 0;
+  }
+  to {
+    width: 100%;
+  }
+}
+.mi-beat-bar {
+  animation-name: mi-beat-bar;
+  animation-timing-function: linear;
+  animation-fill-mode: forwards;
+}
+@keyframes mi-reveal {
+  from {
+    opacity: 0;
+    transform: translateX(-16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.mi-reveal {
+  animation: mi-reveal 300ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mi-reveal {
+    animation: none;
+  }
+}

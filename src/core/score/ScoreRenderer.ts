@@ -18,6 +18,7 @@ import {
   Stave,
   StaveConnector,
   StaveNote,
+  StaveTie,
   Voice,
   type RenderContext,
 } from 'vexflow/bravura';
@@ -421,6 +422,11 @@ export function renderScore(container: HTMLElement, lesson: Lesson, opts: ScoreR
   svg.classList.add('score-svg');
 
   const allNotes = built.flatMap((b) => b.played);
+  // Dấu nối (chỉ bài có `tie`): vẽ sau khi mọi ô đã dàn nốt, nối được cả qua vạch nhịp.
+  lesson.notes.forEach((n, i) => {
+    if (!n.tie || !allNotes[i + 1]) return;
+    new StaveTie({ firstNote: allNotes[i], lastNote: allNotes[i + 1], firstIndexes: [0], lastIndexes: [0] }).setContext(ctx).draw();
+  });
   const noteCenters = allNotes.map(noteCenterX);
   const noteElements = allNotes.map((n, i) => {
     const el = n.getSVGElement() ?? null;

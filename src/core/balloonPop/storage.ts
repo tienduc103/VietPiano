@@ -24,7 +24,7 @@ export function huntTargets(pool: readonly BalloonNote[], letters: readonly Lett
  */
 export type BalloonDisplay = 'solfege' | 'letter' | 'staff' | 'ear';
 export const BALLOON_DISPLAYS: readonly BalloonDisplay[] = ['solfege', 'letter', 'staff', 'ear'];
-export const DISPLAY_LABEL: Record<BalloonDisplay, string> = { solfege: 'Đô Rê Mi Pha Sol La Si', letter: 'C D E F G A B', staff: '♩ Hình nốt', ear: '? Nghe đoán nốt' };
+export const DISPLAY_LABEL: Record<BalloonDisplay, string> = { solfege: 'Đô Rê Mi Fa Sol La Si', letter: 'C D E F G A B', staff: '♩ Hình nốt', ear: '? Nghe đoán nốt' };
 
 /** Khoá của khuông nhạc trên bóng (chế độ Hình nốt) — khoá không vẽ trên bóng, chỉ chọn trong cài đặt. */
 export type BalloonClef = 'treble' | 'bass' | 'alto';
@@ -50,7 +50,7 @@ export interface BalloonSettings {
   display: BalloonDisplay;
   /** Khoá đọc hình nốt trên bóng. */
   staffClef: BalloonClef;
-  /** Tên nốt CDEFGAB hay Đô Rê Mi Pha Sol La Si trên phím đàn (theo chế độ tên chữ gần nhất). */
+  /** Tên nốt CDEFGAB hay Đô Rê Mi Fa Sol La Si trên phím đàn (theo chế độ tên chữ gần nhất). */
   labelStyle: BalloonLabelStyle;
   /** Tô phím cần đánh trên piano ảo. */
   showTargetKey: boolean;

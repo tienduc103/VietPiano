@@ -39,6 +39,7 @@ Thêm / đổi module → cập nhật `docs/architecture.md`; ở đây chỉ g
 | `core/practice/` | Wait Mode `PracticeEngine`, Theo nhịp `TempoFollower`, chọn tay, Nghe mẫu, Biểu diễn, pedal, thống kê |
 | `core/lessons/` | kiểu bài + ký hiệu gọn "C4 D4/h", thư viện, 50 bài `rep-*`, bản phối nhiều cấp (docs/happy-birthday.md) |
 | `core/curriculum/` | giáo trình cấp 1–6 (docs/curriculum.md), "Làm quen từng nốt" (docs/supplement.md), "Khám phá nốt nhạc" (docs/note-discovery.md), validate, rubric, Luyện tập sau buổi |
+| `core/musicIntro/` | Chương 0 nhập môn + Công cụ Khám phá nốt (route `music-intro`, `note-tool`): cao độ / trường độ, so sánh, tạo giai điệu, luyện nghe, thử thách, 10 kỹ năng (docs/music-intro.md) |
 | `core/games/` | trò chơi sau buổi, mục Trò chơi, trò tự do |
 | `core/noteHunter/`, `flappyNote/`, `balloonPop/`, `f1Racing/`, `fiveFinger/` | Săn nốt, Flappy Note, Bóng bay nốt nhạc, F1 Racing, 5 ngón · 8 nốt (docs/five-finger.md) — máy trạng thái thuần |
 | `core/coach/` | AI Piano Coach: log MIDI gốc, chấm theo bản nhạc, nhận xét AI có xác minh, đo độ trễ (docs/ai-coach/) |
