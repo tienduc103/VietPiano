@@ -300,3 +300,36 @@ test('nhanh – chậm: máy đưa ra tốc độ; đúng khoảng → "Vừa đ
   await expect(page.getByTestId('rainbow-speed-ok')).toContainText('/7');
   await expect(page.getByTestId('rainbow-speed-caught')).not.toHaveText('0');
 });
+
+test('trường độ + hai tay ngược chiều: tay trái tự lùi Đô2–Đô3, hình nốt cả hai tay, hướng "Tách ra"', async ({ page }) => {
+  await page.goto('/?screen=rainbow-hands');
+  await page.getByTestId('rainbow-open-settings').click();
+  const dlg = page.getByRole('dialog');
+  await dlg.getByRole('button', { name: /Trường độ/ }).click();
+  await dlg.getByRole('button', { name: 'Hai tay', exact: true }).click();
+  await dlg.getByRole('button', { name: '↔ Ngược chiều' }).click();
+  await dlg.getByRole('button', { name: 'Trắng – đen – đen' }).click();
+  await dlg.getByRole('button', { name: '1 vòng' }).click();
+  await expect(page.getByTestId('rainbow-contrary-shift')).toContainText('Đô2–Đô3');
+  await expect(dlg).toContainText('tech-l3-scale-c-contrary');
+  await page.getByTestId('rainbow-close-modal').click();
+  await expect(page.getByTestId('rainbow-mode-detail')).toContainText('hai tay ngược chiều');
+  await expect(page.getByTestId('rainbow-placement')).toContainText('Tay trái: đặt ngón 1 (ngón cái) lên Đô3');
+  await page.getByTestId('rainbow-start').click();
+  await expect(game(page)).toHaveAttribute('data-expected', '48,60');
+  await expect(page.getByTestId('rainbow-direction')).toHaveText('↔ Tách ra');
+  await expect(page.getByTestId('rainbow-duration-current')).toHaveAttribute('data-duration', 'h');
+  await expect(page.getByTestId('rainbow-hold-left')).toBeVisible();
+  await expect(page.getByTestId('rainbow-hold-right')).toBeVisible();
+  // Hai tay bấm cùng lúc ngay khi cửa sổ nốt đầu mở, giữ đủ nốt trắng.
+  await expect(game(page)).toHaveAttribute('data-status', 'playing', { timeout: 6000 });
+  await page.evaluate((sel) => {
+    for (const m of [48, 60]) document.querySelector(sel.replace('MIDI', String(m)))!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+  }, keySel('MIDI'));
+  await page.waitForTimeout(1700);
+  await page.evaluate((sel) => {
+    for (const m of [48, 60]) document.querySelector(sel.replace('MIDI', String(m)))!.dispatchEvent(new PointerEvent('pointerup', { bubbles: true }));
+  }, keySel('MIDI'));
+  await expect(page.getByTestId('rainbow-hold-left')).toHaveAttribute('data-hold', 'full');
+  await expect(page.getByTestId('rainbow-hold-right')).toHaveAttribute('data-hold', 'full');
+});

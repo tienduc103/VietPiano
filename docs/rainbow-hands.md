@@ -36,7 +36,7 @@ Trò chơi luyện **tám nốt Đô trưởng** bằng từng tay, hai tay cùn
 | C Lên núi – xuống núi | hai tay | cả vòng | chờ |
 | D Giữ nhịp | hai tay / trái / phải | cả vòng | nhịp chạy (♩ phụ huynh chọn) |
 | E Hai tay ngược chiều | hai tay | lên (tách ra) / xuống (gom lại) / cả vòng | chờ |
-| F Trường độ | hai tay / trái / phải | cả vòng | nhịp chạy, mỗi bước một trường độ |
+| F Trường độ | hai tay (cùng / ngược chiều) / trái / phải | cả vòng | nhịp chạy, mỗi bước một trường độ |
 | G Nhanh – chậm | phải / trái / hai tay | lên / xuống / cả vòng | chờ nốt đúng + đo khoảng giữa hai lần bấm (không nhịp nhạc) |
 
 Nhiệm vụ 1 / 3 / 5 vòng ở mọi chế độ. Xong nhiệm vụ → dừng hẳn ở màn tổng kết (điểm dừng + "Nghỉ thôi");
@@ -54,6 +54,9 @@ Nhiệm vụ 1 / 3 / 5 vòng ở mọi chế độ. Xong nhiệm vụ → dừng
 - **Giữ phím**: Note Off (đàn MIDI / bàn phím ảo) → giữ đủ khi ≥ 75% độ dài (nốt ngắn: ≥ độ dài − 120 ms, tối thiểu 40%), giữ lâu hơn
   không bị trừ; thả lúc đang đạp pedal (CC 64) → không đo; micro → không đo (không có Note Off). Vòng đạt cần thêm giữ đủ ≥ tiêu chí
   khi có lần đo được. Nhả sớm tính vào "đoạn nên tập lại".
+- **Hai tay ngược chiều** (thêm 29/11/2026 theo yêu cầu người dùng, `durationMotion`): chọn "↔ Ngược chiều" khi tay luyện là Hai tay →
+  dùng lại lộ trình + số ngón của chế độ E (bài mẫu `tech-l3-scale-c-contrary`, tay trái tự lùi Đô2–Đô3), mỗi bước một cặp nốt chung
+  trường độ; chấm lúc bấm + giữ phím TỪNG tay, đồng bộ hai tay như cùng chiều. Một tay → luôn cùng chiều.
 - Giao diện: dải 4 thẻ hình nốt trên khuông nhỏ (VexFlow, khoá Sol / Fa theo tay) — thẻ sáng là nốt đang giữ / sắp đánh, tên + "đếm 1 2";
   thanh giữ phím từng tay (tím đang giữ → xanh đủ / đỏ nhả sớm). Nghe mẫu phát đúng số phách. Tổng kết: giữ đủ · nhả sớm · không đo từng tay.
 
@@ -154,6 +157,7 @@ Hiệu ứng âm thanh chỉ kêu khi xong vòng, âm lượng Tắt / Nhỏ / V
 - [ ] iPad bàn phím ảo đa chạm: hai tay cùng bước bằng hai ngón.
 - [ ] Đàn MIDI thật, ngược chiều: hai ngón cái đặt Đô3 / Đô4, tách ra – gom lại; giáo viên xác nhận vùng tự lùi Đô2–Đô3 phù hợp với bé.
 - [ ] Hiệu ứng âm thanh (MIDI) không che tiếng đàn; với micro không có hiệu ứng.
+- [ ] Đàn MIDI thật, Trường độ ngược chiều: hai ngón cái Đô3 / Đô4, giữ nốt trắng đủ cả hai tay, tay trái đi xuống đúng nhịp.
 - [ ] Đàn MIDI thật, Trường độ: nốt tròn / trắng giữ đủ → "Giữ đủ"; nhả sớm → đỏ; đạp pedal rồi thả → không đo; móc kép ♩=50 có đánh kịp không.
 - [ ] Nhanh – chậm với trẻ thật: dải tốc độ (Dễ / Chuẩn) có vừa sức không; cá sấu / sét có làm bé sợ hay vui; "thật nhanh" bằng micro iPad.
 - [ ] Trẻ thật: lời nhắc dễ hiểu, muốn chơi lại nhiều vòng, điểm dừng sau nhiệm vụ rõ ràng; dark mode + iPad dọc không che nút.
@@ -161,6 +165,6 @@ Hiệu ứng âm thanh chỉ kêu khi xong vòng, âm lượng Tắt / Nhỏ / V
 ## Giới hạn còn tồn tại
 
 - Micro không chấm hai tay (xem trên). Không nhận biết ngón tay / tư thế / bàn tay thật — số ngón chỉ là hướng dẫn theo mẫu bài.
-- Chỉ một bài Đô trưởng; chưa có giọng cô giáo cho màn này. Ngược chiều chưa có chế độ giữ nhịp riêng (Giữ nhịp chỉ cùng chiều).
+- Chỉ một bài Đô trưởng; chưa có giọng cô giáo cho màn này. Giữ nhịp (D) chỉ cùng chiều; ngược chiều có nhịp chạy qua chế độ Trường độ (F) chọn mẫu "Toàn nốt đen".
 - Đô bắt đầu chỉ chọn trong Đô2/Đô3 (trái) và Đô4/Đô5 (phải); phụ huynh chưa tự đặt số ngón riêng (chỉ bật / tắt số ngón theo mẫu).
 - Bàn phím máy tính (demo) phủ 17 nửa cung từ một nốt Đô → không với hết hai tay.

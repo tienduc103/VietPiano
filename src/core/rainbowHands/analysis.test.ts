@@ -118,6 +118,11 @@ describe('Cài đặt + lưu theo hồ sơ', () => {
     expect(resolvePlan(DEFAULT_RAINBOW_SETTINGS)).toMatchObject({ motion: 'parallel', starts: { left: 48, right: 60 } });
     expect(needsTwoNotes({ ...DEFAULT_RAINBOW_SETTINGS, mode: 'contrary' })).toBe(true);
     expect(sanitizeSettings({ mode: 'contrary' }).mode).toBe('contrary');
+    // Trường độ ngược chiều: chỉ khi hai tay; một tay vẫn cùng chiều.
+    const dur = { ...DEFAULT_RAINBOW_SETTINGS, mode: 'durations' as const, durationMotion: 'contrary' as const };
+    expect(resolvePlan({ ...dur, tempoHands: 'both' })).toMatchObject({ timing: 'tempo', motion: 'contrary', starts: { left: 36, right: 60 }, rhythm: 'h-q-q' });
+    expect(resolvePlan({ ...dur, tempoHands: 'right' })).toMatchObject({ motion: 'parallel', starts: { left: 48, right: 60 } });
+    expect(sanitizeSettings({ durationMotion: 'sideways' }).durationMotion).toBe('parallel');
   });
 
   it('sticker / bạn thú chỉ cộng thêm, không bao giờ trừ; mỗi hồ sơ riêng', () => {

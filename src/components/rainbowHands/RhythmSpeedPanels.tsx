@@ -204,6 +204,18 @@ export function RhythmSpeedSettings({ settings, micOnly, onChange }: { settings:
   if (settings.mode === 'durations') {
     return (
       <>
+        {settings.tempoHands === 'both' && (
+          <Row label="Hướng chạy hai tay">
+            <Segmented
+              value={settings.durationMotion}
+              onChange={(durationMotion: RainbowSettings['durationMotion']) => onChange({ durationMotion })}
+              options={[
+                { value: 'parallel', label: '⬆⬆ Cùng chiều' },
+                { value: 'contrary', label: '↔ Ngược chiều' },
+              ]}
+            />
+          </Row>
+        )}
         <Row label="Mẫu trường độ">
           <div className="flex flex-wrap gap-1.5" data-testid="rainbow-rhythm-patterns">
             {RHYTHM_PATTERN_IDS.map((id: RhythmPatternId) => (
@@ -281,7 +293,8 @@ export function RhythmSpeedSettings({ settings, micOnly, onChange }: { settings:
 
 /** Mô tả ngắn của chế độ (màn Sẵn sàng). */
 export function modeDetail(settings: RainbowSettings): string | null {
-  if (settings.mode === 'durations') return `🎼 ${RHYTHM_PATTERNS[settings.rhythm].label}`;
+  if (settings.mode === 'durations')
+    return `🎼 ${RHYTHM_PATTERNS[settings.rhythm].label}${settings.tempoHands === 'both' && settings.durationMotion === 'contrary' ? ' · ↔ hai tay ngược chiều' : ''}`;
   if (settings.mode === 'speed') return `Máy đưa ra: ${settings.speeds.map((s) => `${SPEED_INFO[s].icon} ${SPEED_INFO[s].label}`).join(' · ')}`;
   return null;
 }

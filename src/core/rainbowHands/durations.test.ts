@@ -93,4 +93,29 @@ describe('RainbowEngine — giữ nhịp với trường độ', () => {
     expect(r1.hands.right).toMatchObject({ timing: 'on-time', hold: 'full' });
     expect(r2.hands.right!.timing).toBe('on-time');
   });
+
+  it('hai tay ngược chiều + trường độ: lộ trình bài mẫu ngược chiều, mỗi bước một cặp nốt cùng trường độ, chấm đủ hai tay', () => {
+    const route = buildRoute({ hands: 'both', path: 'round', starts: { left: 36, right: 60 }, motion: 'contrary', rhythm: 'h-q-q' });
+    expect(route.map((s) => s.notes.map((n) => n.midi)).slice(0, 3)).toEqual([[48, 60], [47, 62], [45, 64]]);
+    expect(route.map((s) => s.beats).slice(0, 3)).toEqual([2, 1, 1]);
+    const e = new RainbowEngine(route, { timing: 'tempo', bpm: 120, countInBeats: 4, rounds: 1 });
+    e.start(0);
+    const t0 = 4 * beat;
+    e.noteOn(48, t0, 'midi');
+    e.noteOn(60, t0 + 30, 'midi');
+    e.noteOff(48, t0 + 900); // trắng = 1000 ms → đủ
+    e.noteOff(60, t0 + 300); // tay phải nhả sớm
+    e.noteOn(47, t0 + 1000, 'midi'); // Si2: tay trái đi XUỐNG
+    e.noteOn(62, t0 + 1010, 'midi');
+    const [r0, r1] = e.getRecords();
+    expect([r0.hands.left!.hold, r0.hands.right!.hold]).toEqual(['full', 'short']);
+    expect(r0).toMatchObject({ together: true });
+    expect([r1.hands.left!.timing, r1.hands.right!.timing]).toEqual(['on-time', 'on-time']);
+    // Tay phải đi nhầm hướng ở bước sau (Rê thay Fa) → lỗi gán tay phải theo vùng phím.
+    e.noteOff(47, t0 + 1400);
+    e.noteOff(62, t0 + 1400);
+    expect(e.noteOn(62, t0 + 1500, 'midi')).toBe('wrong');
+    expect(e.getState().lastHand).toBe('right');
+  });
 });
+

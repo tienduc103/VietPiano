@@ -42,6 +42,8 @@ export interface RainbowSettings {
   tempoHands: HandSet;
   /** Trường độ: mẫu tiết tấu. */
   rhythm: RhythmPatternId;
+  /** Trường độ, hai tay: chạy cùng chiều hay ngược chiều (lộ trình + số ngón của bài mẫu ngược chiều). */
+  durationMotion: Motion;
   /** Nhanh – chậm: tay, các tốc độ máy được đưa ra, số bước mỗi chặng, mức dễ của dải tốc độ. */
   speedHands: HandSet;
   speeds: SpeedId[];
@@ -71,6 +73,7 @@ export const DEFAULT_RAINBOW_SETTINGS: RainbowSettings = {
   hand: 'right',
   tempoHands: 'both',
   rhythm: 'h-q-q',
+  durationMotion: 'parallel',
   speedHands: 'right',
   speeds: ['slow', 'fast'],
   speedSegment: 4,
@@ -101,6 +104,7 @@ export function sanitizeSettings(raw: unknown): RainbowSettings {
     hand: pick(r.hand, ['left', 'right'] as const, d.hand),
     tempoHands: pick(r.tempoHands, ['left', 'right', 'both'] as const, d.tempoHands),
     rhythm: pick(r.rhythm, RHYTHM_PATTERN_IDS, d.rhythm),
+    durationMotion: pick(r.durationMotion, ['parallel', 'contrary'] as const, d.durationMotion),
     speedHands: pick(r.speedHands, ['left', 'right', 'both'] as const, d.speedHands),
     speeds: (() => {
       const list = Array.isArray(r.speeds) ? SPEED_IDS.filter((id) => (r.speeds as unknown[]).includes(id)) : [];
@@ -156,8 +160,11 @@ export function resolvePlan(s: RainbowSettings): RainbowPlan {
       return { ...base, hands: s.tempoHands, path: 'round', timing: 'tempo' };
     case 'contrary':
       return { ...base, hands: 'both', path: s.path, timing: 'wait', motion: 'contrary', starts: effectiveStarts(s.starts, 'contrary') };
-    case 'durations':
-      return { ...base, hands: s.tempoHands, path: 'round', timing: 'tempo', rhythm: s.rhythm };
+    case 'durations': {
+      // Ngược chiều chỉ có nghĩa khi chơi hai tay; vùng tay trái tự lùi như chế độ E.
+      const motion: Motion = s.tempoHands === 'both' ? s.durationMotion : 'parallel';
+      return { ...base, hands: s.tempoHands, path: 'round', timing: 'tempo', rhythm: s.rhythm, motion, starts: effectiveStarts(s.starts, motion) };
+    }
     case 'speed':
       return { ...base, hands: s.speedHands, path: s.path, timing: 'wait', speed: true };
   }
