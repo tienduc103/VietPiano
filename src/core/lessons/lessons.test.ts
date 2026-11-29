@@ -113,9 +113,12 @@ describe('thư viện bài học', () => {
     measures.forEach((m, i) => expect(m.beats).toBeCloseTo(i === 0 && lesson.pickup ? lesson.pickup : full, 9));
   });
 
-  it.each(LESSONS.map((l) => [l.id, l] as const))('%s: nốt nằm trong tầm nhận diện micro; dấu lặng tay phải chỉ ở bài có tay trái chơi', (_id, lesson) => {
-    // Màn Luyện tập không chờ dấu lặng (bỏ khỏi dòng tập) — dấu lặng tay phải chỉ hợp lý khi tay trái vẫn chơi (vd ô dạo đầu Canon).
-    if (lesson.notes.some((n) => n.rest)) expect(lesson.accompaniment?.length, lesson.id).toBeGreaterThan(0);
+  it.each(LESSONS.map((l) => [l.id, l] as const))('%s: nốt nằm trong tầm nhận diện micro; mở đầu bằng dấu lặng chỉ ở bài có tay trái chơi', (_id, lesson) => {
+    // Màn Luyện tập không chờ dấu lặng (bỏ khỏi dòng tập, bước trước kéo tới bước kế; Biểu diễn giữ đúng phách).
+    // Dấu lặng giữa bài được phép (vd dấu lặng đen cuối câu "Giai điệu của những giấc mơ" như bản in);
+    // dấu lặng ĐẦU bài là đoạn dạo đầu → chỉ hợp lý khi tay trái vẫn chơi (vd 4 ô đầu Canon).
+    if (lesson.notes[0].rest) expect(lesson.accompaniment?.length, lesson.id).toBeGreaterThan(0);
+    expect(lesson.notes.at(-1)?.rest, lesson.id).not.toBe(true);
     expect(lesson.notes.some((n) => !n.rest)).toBe(true);
     for (const n of lesson.notes.filter((x) => !x.rest)) {
       expect(n.midi).toBeGreaterThanOrEqual(36);
@@ -305,10 +308,18 @@ describe('thư viện bài học', () => {
     expect(played).toHaveLength(lesson.pickup ? acc.length - 1 : acc.length);
   });
 
-  it('mọi bài khuông đôi trong thư viện đều có pedal và chọn được tay', () => {
+  // Bài chép đúng bản in sách mà bản in không có ký hiệu pedal (bài nhập môn hai tay thay phiên).
+  const PRINTED_WITHOUT_PEDAL = new Set(['song-mary-lamb-alternating']);
+
+  it('mọi bài khuông đôi trong thư viện đều có pedal (trừ bài theo bản in không pedal) và chọn được tay', () => {
     const grand = LESSONS.filter((l) => l.clef === 'grand');
     expect(grand.length).toBeGreaterThanOrEqual(12);
+    for (const id of PRINTED_WITHOUT_PEDAL) expect(LESSONS.find((l) => l.id === id)?.pedal, id).toBeUndefined();
     for (const l of grand) {
+      if (PRINTED_WITHOUT_PEDAL.has(l.id)) {
+        expect(hasHandChoice(l), l.id).toBe(true);
+        continue;
+      }
       expect(l.pedal?.length, l.id).toBeGreaterThan(0);
       expect(hasHandChoice(l), l.id).toBe(true);
       // Pedal nằm trong bài: chỉ số ô hợp lệ; theo phách thì mỗi khoảng có độ dài và không chồng khoảng trước
@@ -336,9 +347,9 @@ describe('thư viện bài học', () => {
       expect(repertoire).toHaveLength(50);
       const home = lessonManager.byCategory().flatMap((g) => g.lessons);
       expect(home.filter((l) => l.repertoire)).toEqual([]);
-      // 35 bài hát + 3 bản phối Happy Birthday (Cơ bản / Trung cấp / Nâng cao).
-      expect(home.filter((l) => l.category === 'song')).toHaveLength(38);
-      expect(lessonManager.songs()).toHaveLength(88);
+      // 37 bài hát + 3 bản phối Happy Birthday (Cơ bản / Trung cấp / Nâng cao).
+      expect(home.filter((l) => l.category === 'song')).toHaveLength(40);
+      expect(lessonManager.songs()).toHaveLength(90);
     });
 
     it.each(repertoire.map((l) => [l.id, l] as const))('%s: khuông đôi hai tay, có nguồn, chọn được tay, tập được tay trái, pedal đủ dùng', (_id, l) => {
@@ -416,5 +427,25 @@ describe('thư viện bài học', () => {
     expect(lessonManager.next(first.id)).toBe(LESSONS[1]);
     expect(lessonManager.next(LESSONS[LESSONS.length - 1].id)).toBeUndefined();
     expect(lessonManager.byCategory()[0].category).toBe('notes');
+  });
+});
+
+describe('bài chép theo sách PPS — đúng từng nốt bản in', () => {
+  const play = (id: string) =>
+    LESSONS.find((l) => l.id === id)!.notes.map((n) => `${n.rest ? 'R' : n.pitch}/${n.duration}${n.hand ? (n.hand === 'right' ? 'R' : 'L') : ''}`);
+
+  it('"2. Giai điệu của những giấc mơ": 8 ô 4/4, dấu lặng đen ô 2, 4, 6, kết Đô nốt tròn', () => {
+    const q = (s: string) => s.split(' ').map((p) => `${p}/q`);
+    expect(play('song-melody-of-dreams')).toEqual([
+      ...q('C4 D4 E4 C4'), ...q('D4 E4 F4 R'), ...q('D4 E4 F4 D4'), ...q('E4 F4 G4 R'),
+      ...q('C4 D4 E4 C4'), ...q('D4 E4 F4 R'), ...q('G4 F4 E4 D4'), 'C4/w',
+    ]);
+  });
+
+  it('"3. Chú cừu nhỏ của bạn Mary": ô 1–4 tay phải, ô 5–8 tay trái thấp hơn một quãng tám', () => {
+    expect(play('song-mary-lamb-alternating')).toEqual([
+      'E4/qR', 'D4/qR', 'C4/qR', 'D4/qR', 'E4/qR', 'E4/qR', 'E4/hR', 'D4/qR', 'D4/qR', 'D4/hR', 'E4/qR', 'G4/qR', 'G4/hR',
+      'E3/qL', 'D3/qL', 'C3/qL', 'D3/qL', 'E3/qL', 'E3/qL', 'E3/hL', 'D3/qL', 'D3/qL', 'E3/qL', 'D3/qL', 'C3/wL',
+    ]);
   });
 });

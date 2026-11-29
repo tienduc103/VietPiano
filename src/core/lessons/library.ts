@@ -655,6 +655,38 @@ const defs: LessonDef[] = [
     notation: 'E4:3 D4:2 | C4/h:1 | E4:3 D4:2 | C4/h:1 | C4:1 C4:1 | D4:2 D4:2 | E4:3 D4:2 | C4/h:1',
   },
   {
+    id: 'song-melody-of-dreams',
+    title: 'Giai điệu của những giấc mơ (A Melody of Dreams)',
+    description: 'Năm nốt Đô – Rê – Mi – Fa – Sol đi lên từng bậc, có dấu lặng đen cuối câu để bé lấy hơi.',
+    category: 'song',
+    clef: 'treble',
+    timeSignature: [4, 4],
+    difficulty: 1,
+    hand: 'right',
+    tempo: 60,
+    source: 'Giai điệu dân gian (Traditional) — phạm vi công cộng',
+    // Đúng bản "2. Giai điệu của những giấc mơ" (sách PPS): 8 ô, giữ nguyên dấu lặng đen ô 2, 4, 6; bản in không ghi ngón.
+    notation:
+      'C4 D4 E4 C4 | D4 E4 F4 R | D4 E4 F4 D4 | E4 F4 G4 R | ' +
+      'C4 D4 E4 C4 | D4 E4 F4 R | G4 F4 E4 D4 | C4/w',
+  },
+  {
+    id: 'song-mary-lamb-alternating',
+    title: 'Chú cừu nhỏ của bạn Mary (hai tay thay phiên)',
+    description: 'Tay phải hát câu đầu trên khuông Sol, tay trái hát câu sau thấp hơn một quãng tám trên khuông Fa.',
+    category: 'song',
+    clef: 'grand',
+    timeSignature: [4, 4],
+    difficulty: 1,
+    hand: 'both',
+    tempo: 60,
+    source: 'Bài hát Mỹ "Mary Had a Little Lamb" (Lowell Mason, 1830s) — phạm vi công cộng',
+    // Đúng bản "3. Chú cừu nhỏ của bạn Mary" (sách PPS): ô 1–4 tay phải (tay trái nghỉ), ô 5–8 tay trái (tay phải nghỉ); bản in không ghi ngón.
+    notation:
+      'RH E4 D4 C4 D4 | E4 E4 E4/h | D4 D4 D4/h | E4 G4 G4/h | ' +
+      'LH E3 D3 C3 D3 | E3 E3 E3/h | D3 D3 E3 D3 | C3/w',
+  },
+  {
     id: 'song-frere-jacques',
     title: 'Kìa con bướm vàng',
     description: 'Giai điệu "Frère Jacques" — quen thuộc với lời Việt "Kìa con bướm vàng".',
