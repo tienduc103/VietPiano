@@ -651,8 +651,9 @@ const defs: LessonDef[] = [
     hand: 'right',
     tempo: 60,
     source: 'Đồng dao Anh "Hot Cross Buns" (thế kỷ 18) — phạm vi công cộng',
-    // Theo bản "1. Bánh nóng giòn" (sách PPS): nốt Đô + dấu lặng đen cuối ô → Đô nốt trắng (bài thư viện không có dấu lặng).
-    notation: 'E4:3 D4:2 | C4/h:1 | E4:3 D4:2 | C4/h:1 | C4:1 C4:1 | D4:2 D4:2 | E4:3 D4:2 | C4/h:1',
+    // Đúng bản "1. Bánh nóng giòn" (sách PPS): toàn nốt đen, ô 2, 4, 8 là Đô + dấu lặng đen (bài kết bằng dấu lặng như bản in).
+    // Số ngón theo số ghi trên trang sách người dùng gửi.
+    notation: 'E4:3 D4:2 | C4:1 R | E4:3 D4:2 | C4:1 R | C4:1 C4:1 | D4:2 D4:2 | E4:3 D4:2 | C4:1 R',
   },
   {
     id: 'song-melody-of-dreams',

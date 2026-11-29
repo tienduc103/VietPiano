@@ -118,7 +118,6 @@ describe('thư viện bài học', () => {
     // Dấu lặng giữa bài được phép (vd dấu lặng đen cuối câu "Giai điệu của những giấc mơ" như bản in);
     // dấu lặng ĐẦU bài là đoạn dạo đầu → chỉ hợp lý khi tay trái vẫn chơi (vd 4 ô đầu Canon).
     if (lesson.notes[0].rest) expect(lesson.accompaniment?.length, lesson.id).toBeGreaterThan(0);
-    expect(lesson.notes.at(-1)?.rest, lesson.id).not.toBe(true);
     expect(lesson.notes.some((n) => !n.rest)).toBe(true);
     for (const n of lesson.notes.filter((x) => !x.rest)) {
       expect(n.midi).toBeGreaterThanOrEqual(36);
@@ -433,6 +432,12 @@ describe('thư viện bài học', () => {
 describe('bài chép theo sách PPS — đúng từng nốt bản in', () => {
   const play = (id: string) =>
     LESSONS.find((l) => l.id === id)!.notes.map((n) => `${n.rest ? 'R' : n.pitch}/${n.duration}${n.hand ? (n.hand === 'right' ? 'R' : 'L') : ''}`);
+
+  it('"1. Bánh nóng giòn": 8 ô 2/4 toàn nốt đen, ô 2, 4, 8 là Đô + dấu lặng đen (kết bằng dấu lặng)', () => {
+    const q = (s: string) => s.split(' ').map((p) => `${p}/q`);
+    expect(play('song-hot-cross-buns')).toEqual(q('E4 D4 C4 R E4 D4 C4 R C4 C4 D4 D4 E4 D4 C4 R'));
+    expect(LESSONS.find((l) => l.id === 'song-hot-cross-buns')!.timeSignature).toEqual([2, 4]);
+  });
 
   it('"2. Giai điệu của những giấc mơ": 8 ô 4/4, dấu lặng đen ô 2, 4, 6, kết Đô nốt tròn', () => {
     const q = (s: string) => s.split(' ').map((p) => `${p}/q`);
