@@ -60,6 +60,11 @@ test('mở từ mục Trò chơi; hai tay cùng bước: một tay không qua b�
   await expect(game(page)).toHaveAttribute('data-expected', '48,60');
   await expect(page.getByTestId('rainbow-card-left')).toContainText('ngón 5');
   await expect(page.getByTestId('rainbow-card-right')).toContainText('ngón 1');
+  // Mặc định hiện HÌNH nốt (khuông nhỏ) thay chữ Đô Rê Mi: Đô3 khoá Fa (tay trái), Đô4 khoá Sol (tay phải).
+  await expect(page.getByTestId('rainbow-note-card-left')).toHaveAttribute('data-midi', '48');
+  await expect(page.getByTestId('rainbow-note-card-right')).toHaveAttribute('data-midi', '60');
+  await expect(page.getByTestId('rainbow-note-card-right').locator('svg')).toBeVisible();
+  await expect(page.getByTestId('rainbow-card-right')).not.toContainText('Đô');
 
   // Chỉ tay phải → chưa qua bước, nhân vật tay phải sẵn sàng.
   await pressTogether(page, [60]);
@@ -68,7 +73,7 @@ test('mở từ mục Trò chơi; hai tay cùng bước: một tay không qua b�
   await expect(page.getByTestId('rainbow-feedback')).toContainText('Còn tay trái');
   // Tay trái bấm sai → lời nhắc riêng tay trái, vẫn bước 0.
   await pressTogether(page, [53]);
-  await expect(page.getByTestId('rainbow-feedback')).toContainText('Tay trái: thử phím Đô3');
+  await expect(page.getByTestId('rainbow-feedback')).toContainText('Tay trái: thử phím đang sáng');
   await expect(game(page)).toHaveAttribute('data-step', '0');
   await pressTogether(page, [48]);
   await expect(game(page)).toHaveAttribute('data-step', '1');
@@ -216,12 +221,12 @@ test('hai tay ngược chiều: tay trái tự lùi xuống Đô2–Đô3 như b
   await expect(game(page)).toHaveAttribute('data-step', '1');
   await expect(game(page)).toHaveAttribute('data-expected', '47,62');
   await expect(page.getByTestId('rainbow-card-left')).toContainText('⬇');
-  await expect(page.getByTestId('rainbow-card-left')).toContainText('Si');
+  await expect(page.getByTestId('rainbow-note-card-left')).toHaveAttribute('data-midi', '47'); // Si2: tay trái đi xuống
   await expect(page.getByTestId('rainbow-card-right')).toContainText('⬆');
   await page.waitForTimeout(150);
   // Tay trái đi nhầm hướng (lên Rê3) → nhắc riêng tay trái, giữ bước.
   await pressTogether(page, [50]);
-  await expect(page.getByTestId('rainbow-feedback')).toContainText('Tay trái: thử phím Si2');
+  await expect(page.getByTestId('rainbow-feedback')).toContainText('Tay trái: thử phím đang sáng');
   await expect(game(page)).toHaveAttribute('data-step', '1');
 
   await playRound(page, 14);
@@ -332,4 +337,20 @@ test('trường độ + hai tay ngược chiều: tay trái tự lùi Đô2–Đ
   }, keySel('MIDI'));
   await expect(page.getByTestId('rainbow-hold-left')).toHaveAttribute('data-hold', 'full');
   await expect(page.getByTestId('rainbow-hold-right')).toHaveAttribute('data-hold', 'full');
+});
+
+test('cách hiện nốt: mặc định hình nốt; phụ huynh chọn "Chữ Đô Rê Mi" → hiện lại tên nốt, không mở ván mới', async ({ page }) => {
+  await page.goto('/?screen=rainbow-hands');
+  await page.getByTestId('rainbow-start').click();
+  await expect(page.getByTestId('rainbow-note-card-right')).toBeVisible();
+  await expect(page.locator(keySel(60))).not.toContainText('Đô');
+  await pressTogether(page, [48, 60]);
+  await expect(game(page)).toHaveAttribute('data-step', '1');
+  await page.getByTestId('rainbow-open-settings').click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Chữ Đô Rê Mi' }).click();
+  await page.getByTestId('rainbow-close-modal').click();
+  await expect(game(page)).toHaveAttribute('data-step', '1');
+  await expect(page.getByTestId('rainbow-note-card-right')).toHaveCount(0);
+  await expect(page.getByTestId('rainbow-card-right')).toContainText('Rê');
+  await expect(page.getByTestId('rainbow-card-left')).toContainText('tiếp: Mi');
 });

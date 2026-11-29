@@ -4,7 +4,7 @@ import { ProfileSwitcher } from '../components/ProfileSwitcher';
 import { InputSourceBar } from '../components/curriculum/common';
 import { useFrameClock, useGameState, useKeyFlash } from '../components/games/shared';
 import { HAND_CHAR, RainbowScene } from '../components/rainbowHands/RainbowScene';
-import { DurationStrip, HazardOverlay, HoldResults, modeDetail, RhythmSpeedSettings, SpeedPanel, SpeedResults } from '../components/rainbowHands/RhythmSpeedPanels';
+import { DurationStrip, HazardOverlay, HoldResults, modeDetail, NoteCard, RhythmSpeedSettings, SpeedPanel, SpeedResults, useRouteNoteCards } from '../components/rainbowHands/RhythmSpeedPanels';
 import { midiInput } from '../core/input/MIDIInputProvider';
 import { sampleInterval, SpeedJudge, speedFeedback, speedPlan, speedStats, type Hazard, type SpeedEvent, type SpeedStats } from '../core/rainbowHands/speed';
 import { PinShortcutButton } from '../components/shortcuts/PinShortcutButton';
@@ -386,7 +386,7 @@ export function RainbowHandsScreen() {
     const next = { ...settings, ...patch };
     saveRainbowSettings(profileId, next);
     setSettings(next);
-    const cosmetic = (['hints', 'fingers', 'showKeyboard', 'volume', 'slow', 'passAccuracy', 'passOnTime'] as const).some((k) => k in patch) && Object.keys(patch).length === 1;
+    const cosmetic = (['hints', 'fingers', 'showKeyboard', 'noteDisplay', 'volume', 'slow', 'passAccuracy', 'passOnTime'] as const).some((k) => k in patch) && Object.keys(patch).length === 1;
     if (!cosmetic) {
       setRetry(null);
       resumeAfterSettings.current = false;
@@ -417,6 +417,8 @@ export function RainbowHandsScreen() {
     expectedExtra: settings.hints === 'none' ? undefined : new Set(pending.map((n) => n.midi).filter((m) => m !== state.fixMidi)),
     labelFor: (m: number) => {
       const n = pendingLabel.get(m);
+      // Hình nốt: không ghi tên nốt lên phím (bé đọc nốt trên khuông), chỉ chữ tay T / P.
+      if (settings.noteDisplay === 'staff') return n && settings.hints === 'full' ? HAND_CHAR[n.hand].tag[0] : '';
       if (n && settings.hints === 'full') return `${HAND_CHAR[n.hand].tag[0]}·${n.name.replace(/ (cao|thấp)$/, '')}`;
       return m % 12 === 0 ? midiToLabel(m, 'solfege') : '';
     },
@@ -481,13 +483,13 @@ export function RainbowHandsScreen() {
           roundsComplete={state.roundsComplete}
           celebrating={state.status === 'celebrating'}
           wrongHand={state.lastOutcome === 'wrong' ? state.lastHand : null}
-          showNames={settings.hints !== 'none'}
+          showNames={settings.hints !== 'none' && settings.noteDisplay === 'name'}
         >
           <HazardOverlay event={hazardEvent} />
         </RainbowScene>
         {plan.rhythm && !phase && <DurationStrip steps={state.steps} index={state.index} hands={hands} engine={engine} now={frameNow} micOnly={micOnly} />}
         {judge && <SpeedPanel judge={judge} round={state.round} index={state.index} stepsCount={state.steps.length} lastEvent={speedEvent} now={frameNow} waiting={state.status === 'playing'} />}
-        <StepPanel engine={engine} state={state} hands={hands} current={current} hints={settings.hints} fingers={settings.fingers} />
+        <StepPanel engine={engine} state={state} hands={hands} current={current} hints={settings.hints} fingers={settings.fingers} noteDisplay={settings.noteDisplay} />
       </main>
 
       {keyboardVisible ? (
@@ -598,8 +600,26 @@ function handArrow(step: RouteStep, hand: Hand): string {
   return up ? '⬆' : '⬇';
 }
 
-function StepPanel({ engine, state, hands, current, hints, fingers }: { engine: RainbowEngine; state: EngineState; hands: Hand[]; current: EngineState['steps'][number]; hints: RainbowSettings['hints']; fingers: boolean }) {
+function StepPanel({
+  engine,
+  state,
+  hands,
+  current,
+  hints,
+  fingers,
+  noteDisplay,
+}: {
+  engine: RainbowEngine;
+  state: EngineState;
+  hands: Hand[];
+  current: EngineState['steps'][number];
+  hints: RainbowSettings['hints'];
+  fingers: boolean;
+  noteDisplay: RainbowSettings['noteDisplay'];
+}) {
   const next = state.steps[state.index + 1] ?? null;
+  const svgs = useRouteNoteCards(state.steps);
+  const staff = noteDisplay === 'staff';
   const active = state.status === 'playing' || state.status === 'paused';
   return (
     <section className="grid grid-cols-[auto_1fr_auto] items-center gap-3 rounded-3xl bg-white/90 px-3 py-2 shadow-md ring-2 ring-violet-200 dark:bg-slate-800/90 dark:ring-violet-900" data-testid="rainbow-step-panel">
@@ -627,17 +647,27 @@ function StepPanel({ engine, state, hands, current, hints, fingers }: { engine: 
                 <div className={`text-xs font-black ${c.text}`}>
                   {h === 'left' ? '◀ TAY TRÁI' : 'TAY PHẢI ▶'} {current.motion === 'contrary' && <span aria-label="hướng">{handArrow(current, h)}</span>} {done && '· ✓ sẵn sàng'}
                 </div>
-                <div className="text-2xl font-black">
-                  {hints === 'none' ? '♪' : note.name}
+                <div className="flex items-center text-2xl font-black">
+                  {staff ? (
+                    <NoteCard svgs={svgs} midi={note.midi} hand={h} duration={current.duration} className="h-16 w-20" testId={`rainbow-note-card-${h}`} />
+                  ) : hints === 'none' ? (
+                    '♪'
+                  ) : (
+                    note.name
+                  )}
                   {fingers && hints !== 'none' && note.finger ? <span className="ml-2 text-base font-bold text-slate-600 dark:text-slate-300">ngón {note.finger}</span> : null}
                 </div>
-                {nextNote && hints !== 'none' && <div className="text-xs text-slate-600 dark:text-slate-300">tiếp: {nextNote.name}</div>}
+                {nextNote && hints !== 'none' && (
+                  <div className="flex items-center gap-1 text-xs text-slate-600 dark:text-slate-300">
+                    tiếp: {staff ? <NoteCard svgs={svgs} midi={nextNote.midi} hand={h} duration={next?.duration} className="h-8 w-10 opacity-80" /> : nextNote.name}
+                  </div>
+                )}
               </div>
             </div>
           );
         })}
       </div>
-      <Feedback state={state} hands={hands} active={active} tempo={state.timing === 'tempo'} pendingCount={engine.pendingNotes().length} />
+      <Feedback state={state} hands={hands} active={active} tempo={state.timing === 'tempo'} pendingCount={engine.pendingNotes().length} names={!staff} />
     </section>
   );
 }
@@ -653,13 +683,13 @@ function StepDots({ count, index }: { count: number; index: number }) {
 }
 
 /** Lời nhắc ngắn — cao cố định để khung không nhảy. */
-function Feedback({ state, hands, active, tempo, pendingCount }: { state: EngineState; hands: Hand[]; active: boolean; tempo: boolean; pendingCount: number }) {
+function Feedback({ state, hands, active, tempo, pendingCount, names }: { state: EngineState; hands: Hand[]; active: boolean; tempo: boolean; pendingCount: number; names: boolean }) {
   let text = hands.length > 1 ? 'Hai tay cùng bấm nhé' : 'Bấm phím sáng màu';
   let tone = 'text-slate-600 dark:text-slate-300';
   if (state.status === 'ready') text = 'Sẵn sàng!';
   else if (!active) text = '';
   else if (state.lastOutcome === 'wrong' && state.lastHand) {
-    text = `${HAND_TITLE[state.lastHand]}: thử phím ${state.fixMidi !== null ? noteLabel(state.fixMidi) : ''} đang sáng nhé`;
+    text = `${HAND_TITLE[state.lastHand]}: thử phím ${names && state.fixMidi !== null ? `${noteLabel(state.fixMidi)} ` : ''}đang sáng nhé`;
     tone = 'text-rose-700 dark:text-rose-300';
   } else if (state.lastOutcome === 'uncertain') {
     text = 'App nghe chưa rõ — bấm lại nhé (không tính lỗi)';
@@ -1037,6 +1067,17 @@ function SettingsModal({ settings, micOnly, keyboardIsInput, onChange, onClose }
       <Row label="Vòng đạt khi mỗi tay đúng ≥">
         <Segmented value={String(settings.passAccuracy)} onChange={(v) => onChange({ passAccuracy: Number(v) })} options={PASS_CHOICES.map((x) => ({ value: String(x), label: pct(x) }))} />
       </Row>
+      <Row label="Cách hiện nốt">
+        <Segmented
+          value={settings.noteDisplay}
+          onChange={(noteDisplay: RainbowSettings['noteDisplay']) => onChange({ noteDisplay })}
+          options={[
+            { value: 'staff', label: '🎼 Hình nốt' },
+            { value: 'name', label: 'Chữ Đô Rê Mi' },
+          ]}
+        />
+      </Row>
+      <p className="-mt-2 text-xs text-slate-500">Hình nốt: thẻ nốt hiện nốt trên khuông (khoá Sol tay phải, khoá Fa tay trái), phím đàn chỉ ghi T / P — bé tập đọc nốt. Chữ: hiện tên Đô Rê Mi như trước.</p>
       <Row label="Mức gợi ý">
         <Segmented
           value={settings.hints}

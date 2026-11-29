@@ -62,6 +62,8 @@ export interface RainbowSettings {
   fingers: boolean;
   /** Hiện bàn phím ảo dưới màn chơi (mặc định ẩn). Không micro, không đàn MIDI → bàn phím ảo là nguồn nốt, luôn hiện. */
   showKeyboard: boolean;
+  /** Cách hiện nốt cần đánh: hình nốt trên khuông (mặc định — bé tập đọc nốt) hay chữ Đô Rê Mi. */
+  noteDisplay: 'staff' | 'name';
   /** Tiêu chí vòng đạt: độ chính xác mỗi tay. */
   passAccuracy: number;
   /** Giữ nhịp: tỉ lệ đúng nhịp mỗi tay để vòng đạt (và để gợi ý tăng tốc). */
@@ -88,6 +90,7 @@ export const DEFAULT_RAINBOW_SETTINGS: RainbowSettings = {
   hints: 'full',
   fingers: true,
   showKeyboard: false,
+  noteDisplay: 'staff',
   passAccuracy: 0.8,
   passOnTime: 0.7,
 };
@@ -125,6 +128,7 @@ export function sanitizeSettings(raw: unknown): RainbowSettings {
     hints: pick(r.hints, ['full', 'light', 'none'] as const, d.hints),
     fingers: typeof r.fingers === 'boolean' ? r.fingers : d.fingers,
     showKeyboard: typeof r.showKeyboard === 'boolean' ? r.showKeyboard : d.showKeyboard,
+    noteDisplay: pick(r.noteDisplay, ['staff', 'name'] as const, d.noteDisplay),
     passAccuracy: pick(r.passAccuracy, PASS_CHOICES, 0.8 as (typeof PASS_CHOICES)[number]),
     passOnTime: pick(r.passOnTime, ON_TIME_CHOICES, 0.7 as (typeof ON_TIME_CHOICES)[number]),
   };

@@ -18,6 +18,39 @@ import { HAND_CHAR } from './RainbowScene';
 
 const HAND_TITLE: Record<Hand, string> = { left: 'Tay trái', right: 'Tay phải' };
 
+// ── Hình nốt của lộ trình (thay chữ Đô Rê Mi) ─────────────────────────────────
+
+/** Khoá thẻ hình nốt: phím + tay (khoá Sol tay phải, khoá Fa tay trái) + trường độ (không có = nốt đen). */
+export const noteCardKey = (midi: number, hand: Hand, duration?: string) => `${midi}|${hand}|${duration ?? 'q'}`;
+
+/** Thẻ khuông nhỏ cho MỌI nốt của lộ trình — vẽ một lần (VexFlow, font nhúng). */
+export function useRouteNoteCards(steps: readonly RouteStep[]) {
+  const cards = useMemo(() => {
+    const seen = new Map<string, { key: string; notation: string; clef: 'treble' | 'bass' }>();
+    for (const s of steps)
+      for (const n of s.notes) {
+        const key = noteCardKey(n.midi, n.hand, s.duration);
+        if (!seen.has(key)) seen.set(key, { key, notation: cardNotation(midiToName(n.midi), s.duration ?? 'q'), clef: n.hand === 'left' ? 'bass' : 'treble' });
+      }
+    return [...seen.values()];
+  }, [steps]);
+  return useStaffCards(cards, undefined, { timeSignature: false });
+}
+
+/** Hình nốt trên khuông nhỏ (có khoá) — thay cho chữ tên nốt. */
+export function NoteCard({ svgs, midi, hand, duration, className, testId }: { svgs: Map<string, string> | null; midi: number; hand: Hand; duration?: string; className: string; testId?: string }) {
+  return (
+    <span
+      className={`inline-block overflow-hidden rounded-lg bg-white text-slate-900 ring-1 ring-slate-300 [&>svg]:h-full [&>svg]:w-full ${className}`}
+      data-testid={testId}
+      data-midi={midi}
+      role="img"
+      aria-label="Hình nốt cần đánh"
+      dangerouslySetInnerHTML={{ __html: svgs?.get(noteCardKey(midi, hand, duration)) ?? '' }}
+    />
+  );
+}
+
 // ── Trường độ ────────────────────────────────────────────────────────────────
 
 /** Thẻ hình nốt (khuông nhỏ, khoá theo tay) của mọi bước — vẽ một lần cho cả lượt. */

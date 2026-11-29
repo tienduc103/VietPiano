@@ -129,6 +129,10 @@ Giữa: cảnh cầu vồng (đá bước có tên nốt, hai nhân vật có nh
 xuống, bước x/15, nốt + ngón + nốt tiếp của từng tay, lời nhắc ngắn cao cố định). Dưới: bàn phím đúng vùng đang tập.
 Bàn phím ảo **mặc định ẩn** (`showKeyboard` = false, Phần phụ huynh → "Hiện bàn phím ảo"; đổi không mở ván mới) để bé nhìn đàn thật.
 Không micro, không đàn MIDI → bàn phím ảo là nguồn nốt duy nhất nên luôn hiện (giống quy tắc Tự ẩn của màn Luyện tập).
+**Cách hiện nốt** (`noteDisplay`, thêm 29/11/2026 theo yêu cầu người dùng "thay chữ Đô Rê Mi bằng hình nốt"): mặc định **Hình nốt** —
+thẻ từng tay hiện nốt cần đánh + nốt tiếp theo trên khuông nhỏ (VexFlow, khoá Sol tay phải / khoá Fa tay trái, chế độ Trường độ đúng hình
+trường độ), đá bước trên cầu vồng ghi số thứ tự, phím đàn chỉ ghi T / P (không tên nốt, kể cả mốc Đô), lời nhắc khi sai không đọc tên nốt.
+Phụ huynh chọn "Chữ Đô Rê Mi" ở Phần phụ huynh → như trước (không mở ván mới). Hướng dẫn đặt tay / tổng kết vẫn dùng chữ (cho người lớn đọc).
 Mức gợi ý: Đầy đủ (tô phím + chữ "T·Fa"/"P·Fa" + số ngón) / Vừa (tô nhạt) / Ít (chỉ phím cần sửa sau khi sai).
 Hiệu ứng âm thanh chỉ kêu khi xong vòng, âm lượng Tắt / Nhỏ / Vừa, **luôn tắt khi nghe bằng micro**. Nghe mẫu tạm dừng chấm.
 
