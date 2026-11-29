@@ -105,7 +105,13 @@ test('Đèn giao thông tiết tấu: gõ đúng lúc toa chạm vạch; gõ và
 
   // Gõ ngay trong trình duyệt (chính xác theo khung hình): mỗi toa nốt khi chạm vạch (x = 140 px),
   // thêm một lần gõ giữa ô dấu lặng đầu tiên.
+  // Lời nhận xét chỉ hiện ~350 ms (LIGHT_MS) rồi bị lời của toa sau thay → ghi lại ngay trong trang mỗi khi nó đổi,
+  // không dò bằng toContainText (Playwright hỏi lại thưa dần tới 1 giây/lần, có lúc trượt đúng 350 ms đó → lỗi ngẫu nhiên).
   await page.evaluate(() => {
+    const seen: string[] = [];
+    (window as unknown as { __judgeSeen: string[] }).__judgeSeen = seen;
+    const judge = document.querySelector('[data-testid="rhythm-judge"]')!;
+    new MutationObserver(() => seen.push(judge.textContent ?? '')).observe(judge, { childList: true, characterData: true, subtree: true });
     const tapped = new Set<Element>();
     let restTapped = false;
     const tap = () => document.querySelector('[data-testid="rhythm-tap"]')!.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
@@ -127,7 +133,11 @@ test('Đèn giao thông tiết tấu: gõ đúng lúc toa chạm vạch; gõ và
     };
     requestAnimationFrame(loop);
   });
-  await expect(page.getByTestId('rhythm-judge')).toContainText('Đang nghỉ mà', { timeout: 30_000 });
+  await expect
+    .poll(() => page.evaluate(() => (window as unknown as { __judgeSeen: string[] }).__judgeSeen.some((t) => t.includes('Đang nghỉ mà'))), {
+      timeout: 30_000,
+    })
+    .toBe(true);
   await expect(page.getByTestId('game-result')).toBeVisible({ timeout: 90_000 });
   await expect(page.getByTestId('game-stars')).toHaveAttribute('data-stars', '3');
   await expect(page.locator('[data-testid="game-result"] dd').first()).toHaveText('18/18');
