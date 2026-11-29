@@ -64,6 +64,8 @@ export interface RainbowSettings {
   showKeyboard: boolean;
   /** Cách hiện nốt cần đánh: hình nốt trên khuông (mặc định — bé tập đọc nốt) hay chữ Đô Rê Mi. */
   noteDisplay: 'staff' | 'name';
+  /** Khoá nhạc của hình nốt: lẫn (tay phải khoá Sol, tay trái khoá Fa) hay chỉ khoá Sol cho cả hai tay. */
+  clefMode: 'mixed' | 'treble';
   /** Tiêu chí vòng đạt: độ chính xác mỗi tay. */
   passAccuracy: number;
   /** Giữ nhịp: tỉ lệ đúng nhịp mỗi tay để vòng đạt (và để gợi ý tăng tốc). */
@@ -91,6 +93,7 @@ export const DEFAULT_RAINBOW_SETTINGS: RainbowSettings = {
   fingers: true,
   showKeyboard: false,
   noteDisplay: 'staff',
+  clefMode: 'mixed',
   passAccuracy: 0.8,
   passOnTime: 0.7,
 };
@@ -129,6 +132,7 @@ export function sanitizeSettings(raw: unknown): RainbowSettings {
     fingers: typeof r.fingers === 'boolean' ? r.fingers : d.fingers,
     showKeyboard: typeof r.showKeyboard === 'boolean' ? r.showKeyboard : d.showKeyboard,
     noteDisplay: pick(r.noteDisplay, ['staff', 'name'] as const, d.noteDisplay),
+    clefMode: pick(r.clefMode, ['mixed', 'treble'] as const, d.clefMode),
     passAccuracy: pick(r.passAccuracy, PASS_CHOICES, 0.8 as (typeof PASS_CHOICES)[number]),
     passOnTime: pick(r.passOnTime, ON_TIME_CHOICES, 0.7 as (typeof ON_TIME_CHOICES)[number]),
   };

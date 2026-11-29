@@ -123,6 +123,10 @@ describe('Cài đặt + lưu theo hồ sơ', () => {
     expect(resolvePlan({ ...dur, tempoHands: 'both' })).toMatchObject({ timing: 'tempo', motion: 'contrary', starts: { left: 36, right: 60 }, rhythm: 'h-q-q' });
     expect(resolvePlan({ ...dur, tempoHands: 'right' })).toMatchObject({ motion: 'parallel', starts: { left: 48, right: 60 } });
     expect(sanitizeSettings({ durationMotion: 'sideways' }).durationMotion).toBe('parallel');
+    // Hình nốt: mặc định lẫn khoá Sol + Fa; bé chọn chỉ khoá Sol.
+    expect(DEFAULT_RAINBOW_SETTINGS.clefMode).toBe('mixed');
+    expect(sanitizeSettings({ clefMode: 'treble' }).clefMode).toBe('treble');
+    expect(sanitizeSettings({ clefMode: 'alto' }).clefMode).toBe('mixed');
   });
 
   it('sticker / bạn thú chỉ cộng thêm, không bao giờ trừ; mỗi hồ sơ riêng', () => {

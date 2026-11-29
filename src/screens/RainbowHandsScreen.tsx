@@ -4,7 +4,7 @@ import { ProfileSwitcher } from '../components/ProfileSwitcher';
 import { InputSourceBar } from '../components/curriculum/common';
 import { useFrameClock, useGameState, useKeyFlash } from '../components/games/shared';
 import { HAND_CHAR, RainbowScene } from '../components/rainbowHands/RainbowScene';
-import { DurationStrip, HazardOverlay, HoldResults, modeDetail, NoteCard, RhythmSpeedSettings, SpeedPanel, SpeedResults, useRouteNoteCards } from '../components/rainbowHands/RhythmSpeedPanels';
+import { CenterNotes, DurationStrip, HazardOverlay, HoldResults, modeDetail, NoteCard, RhythmSpeedSettings, SpeedPanel, SpeedResults, useRouteNoteCards } from '../components/rainbowHands/RhythmSpeedPanels';
 import { midiInput } from '../core/input/MIDIInputProvider';
 import { sampleInterval, SpeedJudge, speedFeedback, speedPlan, speedStats, type Hazard, type SpeedEvent, type SpeedStats } from '../core/rainbowHands/speed';
 import { PinShortcutButton } from '../components/shortcuts/PinShortcutButton';
@@ -386,7 +386,7 @@ export function RainbowHandsScreen() {
     const next = { ...settings, ...patch };
     saveRainbowSettings(profileId, next);
     setSettings(next);
-    const cosmetic = (['hints', 'fingers', 'showKeyboard', 'noteDisplay', 'volume', 'slow', 'passAccuracy', 'passOnTime'] as const).some((k) => k in patch) && Object.keys(patch).length === 1;
+    const cosmetic = (['hints', 'fingers', 'showKeyboard', 'noteDisplay', 'clefMode', 'volume', 'slow', 'passAccuracy', 'passOnTime'] as const).some((k) => k in patch) && Object.keys(patch).length === 1;
     if (!cosmetic) {
       setRetry(null);
       resumeAfterSettings.current = false;
@@ -485,11 +485,13 @@ export function RainbowHandsScreen() {
           wrongHand={state.lastOutcome === 'wrong' ? state.lastHand : null}
           showNames={settings.hints !== 'none' && settings.noteDisplay === 'name'}
         >
+          {/* Hình nốt lớn giữa cầu vồng (khoảng trống dưới vòm). */}
+          {settings.noteDisplay === 'staff' && state.status !== 'done' && <CenterNotes step={current} hands={hands} handsDone={state.handsDone} clefMode={settings.clefMode} />}
           <HazardOverlay event={hazardEvent} />
         </RainbowScene>
-        {plan.rhythm && !phase && <DurationStrip steps={state.steps} index={state.index} hands={hands} engine={engine} now={frameNow} micOnly={micOnly} />}
+        {plan.rhythm && !phase && <DurationStrip steps={state.steps} index={state.index} hands={hands} engine={engine} now={frameNow} micOnly={micOnly} clefMode={settings.clefMode} />}
         {judge && <SpeedPanel judge={judge} round={state.round} index={state.index} stepsCount={state.steps.length} lastEvent={speedEvent} now={frameNow} waiting={state.status === 'playing'} />}
-        <StepPanel engine={engine} state={state} hands={hands} current={current} hints={settings.hints} fingers={settings.fingers} noteDisplay={settings.noteDisplay} />
+        <StepPanel engine={engine} state={state} hands={hands} current={current} hints={settings.hints} fingers={settings.fingers} noteDisplay={settings.noteDisplay} clefMode={settings.clefMode} />
       </main>
 
       {keyboardVisible ? (
@@ -535,6 +537,7 @@ export function RainbowHandsScreen() {
           twoNoteBlocked={twoNoteBlocked}
           micOnly={micOnly}
           onMode={(mode) => updateSettings({ mode })}
+          onClef={(clefMode) => updateSettings({ clefMode })}
           onStart={start}
           onSettings={openSettings}
           onStickers={() => setModal('stickers')}
@@ -608,6 +611,7 @@ function StepPanel({
   hints,
   fingers,
   noteDisplay,
+  clefMode,
 }: {
   engine: RainbowEngine;
   state: EngineState;
@@ -616,9 +620,10 @@ function StepPanel({
   hints: RainbowSettings['hints'];
   fingers: boolean;
   noteDisplay: RainbowSettings['noteDisplay'];
+  clefMode: RainbowSettings['clefMode'];
 }) {
   const next = state.steps[state.index + 1] ?? null;
-  const svgs = useRouteNoteCards(state.steps);
+  const svgs = useRouteNoteCards(state.steps, clefMode);
   const staff = noteDisplay === 'staff';
   const active = state.status === 'playing' || state.status === 'paused';
   return (
@@ -648,9 +653,7 @@ function StepPanel({
                   {h === 'left' ? '◀ TAY TRÁI' : 'TAY PHẢI ▶'} {current.motion === 'contrary' && <span aria-label="hướng">{handArrow(current, h)}</span>} {done && '· ✓ sẵn sàng'}
                 </div>
                 <div className="flex items-center text-2xl font-black">
-                  {staff ? (
-                    <NoteCard svgs={svgs} midi={note.midi} hand={h} duration={current.duration} className="h-16 w-20" testId={`rainbow-note-card-${h}`} />
-                  ) : hints === 'none' ? (
+                  {staff ? null : hints === 'none' ? (
                     '♪'
                   ) : (
                     note.name
@@ -659,7 +662,7 @@ function StepPanel({
                 </div>
                 {nextNote && hints !== 'none' && (
                   <div className="flex items-center gap-1 text-xs text-slate-600 dark:text-slate-300">
-                    tiếp: {staff ? <NoteCard svgs={svgs} midi={nextNote.midi} hand={h} duration={next?.duration} className="h-8 w-10 opacity-80" /> : nextNote.name}
+                    tiếp: {staff ? <NoteCard svgs={svgs} midi={nextNote.midi} hand={h} duration={next?.duration} clefMode={clefMode} className="h-10 w-12 opacity-80" /> : nextNote.name}
                   </div>
                 )}
               </div>
@@ -726,6 +729,7 @@ function ReadyOverlay({
   twoNoteBlocked,
   micOnly,
   onMode,
+  onClef,
   onStart,
   onSettings,
   onStickers,
@@ -737,6 +741,7 @@ function ReadyOverlay({
   twoNoteBlocked: boolean;
   micOnly: boolean;
   onMode: (m: RainbowMode) => void;
+  onClef: (c: RainbowSettings['clefMode']) => void;
   onStart: () => void;
   onSettings: () => void;
   onStickers: () => void;
@@ -759,6 +764,19 @@ function ReadyOverlay({
             ))}
           </div>
           <p className="max-w-xl text-sm">{MODE_INFO[settings.mode].hint}</p>
+          {settings.noteDisplay === 'staff' && hands.includes('left') && (
+            <div className="flex flex-wrap items-center justify-center gap-2" data-testid="rainbow-clef-choice">
+              <span className="text-sm font-bold">Đọc nốt:</span>
+              <Segmented
+                value={settings.clefMode}
+                onChange={(clefMode: RainbowSettings['clefMode']) => onClef(clefMode)}
+                options={[
+                  { value: 'mixed', label: '𝄞 + 𝄢 Khoá Sol và khoá Fa' },
+                  { value: 'treble', label: '𝄞 Chỉ khoá Sol' },
+                ]}
+              />
+            </div>
+          )}
           {modeDetail(settings) && (
             <p className="text-sm font-bold text-violet-700 dark:text-violet-300" data-testid="rainbow-mode-detail">
               {modeDetail(settings)}
@@ -1077,7 +1095,19 @@ function SettingsModal({ settings, micOnly, keyboardIsInput, onChange, onClose }
           ]}
         />
       </Row>
-      <p className="-mt-2 text-xs text-slate-500">Hình nốt: thẻ nốt hiện nốt trên khuông (khoá Sol tay phải, khoá Fa tay trái), phím đàn chỉ ghi T / P — bé tập đọc nốt. Chữ: hiện tên Đô Rê Mi như trước.</p>
+      <p className="-mt-2 text-xs text-slate-500">Hình nốt: nốt cần đánh hiện LỚN giữa cầu vồng (khoá Sol tay phải, khoá Fa tay trái — hoặc chỉ khoá Sol), phím đàn chỉ ghi T / P — bé tập đọc nốt. Chữ: hiện tên Đô Rê Mi như trước.</p>
+      {settings.noteDisplay === 'staff' && (
+        <Row label="Khoá nhạc của hình nốt">
+          <Segmented
+            value={settings.clefMode}
+            onChange={(clefMode: RainbowSettings['clefMode']) => onChange({ clefMode })}
+            options={[
+              { value: 'mixed', label: 'Khoá Sol + khoá Fa' },
+              { value: 'treble', label: 'Chỉ khoá Sol' },
+            ]}
+          />
+        </Row>
+      )}
       <Row label="Mức gợi ý">
         <Segmented
           value={settings.hints}

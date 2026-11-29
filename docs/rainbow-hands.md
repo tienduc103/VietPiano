@@ -132,7 +132,12 @@ Không micro, không đàn MIDI → bàn phím ảo là nguồn nốt duy nhất
 **Cách hiện nốt** (`noteDisplay`, thêm 29/11/2026 theo yêu cầu người dùng "thay chữ Đô Rê Mi bằng hình nốt"): mặc định **Hình nốt** —
 thẻ từng tay hiện nốt cần đánh + nốt tiếp theo trên khuông nhỏ (VexFlow, khoá Sol tay phải / khoá Fa tay trái, chế độ Trường độ đúng hình
 trường độ), đá bước trên cầu vồng ghi số thứ tự, phím đàn chỉ ghi T / P (không tên nốt, kể cả mốc Đô), lời nhắc khi sai không đọc tên nốt.
-Phụ huynh chọn "Chữ Đô Rê Mi" ở Phần phụ huynh → như trước (không mở ván mới). Hướng dẫn đặt tay / tổng kết vẫn dùng chữ (cho người lớn đọc).
+Phụ huynh chọn "Chữ Đô Rê Mi" ở Phần phụ huynh → như trước (không mở ván mới).
+Cập nhật 29/11/2026 (yêu cầu người dùng, kèm ảnh chụp): nốt cần đánh hiện **LỚN giữa vòm cầu vồng** (`CenterNotes`: tay trái bên trái,
+tay phải bên phải, nhãn tay, ✓ + mờ khi tay đó đã đánh đúng bước); bảng dưới chỉ còn số ngón + nốt tiếp theo. **Khoá nhạc** (`clefMode`):
+"Khoá Sol + khoá Fa" (mặc định — tay trái khoá Fa) hoặc "Chỉ khoá Sol" (cả hai tay khoá Sol; nốt tay trái nhiều dòng kẻ phụ → thẻ dùng
+dải cắt cao hơn `TREBLE_ONLY_BAND`, `useStaffCards({ band })` — mặc định của hàm dùng chung không đổi). Bé chọn ngay ở màn Sẵn sàng
+("Đọc nốt: …", chỉ hiện khi có tay trái), phụ huynh đổi ở Phần phụ huynh (không mở ván mới). Dải Trường độ theo cùng khoá. Hướng dẫn đặt tay / tổng kết vẫn dùng chữ (cho người lớn đọc).
 Mức gợi ý: Đầy đủ (tô phím + chữ "T·Fa"/"P·Fa" + số ngón) / Vừa (tô nhạt) / Ít (chỉ phím cần sửa sau khi sai).
 Hiệu ứng âm thanh chỉ kêu khi xong vòng, âm lượng Tắt / Nhỏ / Vừa, **luôn tắt khi nghe bằng micro**. Nghe mẫu tạm dừng chấm.
 

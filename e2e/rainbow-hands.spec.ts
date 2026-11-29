@@ -354,3 +354,41 @@ test('cách hiện nốt: mặc định hình nốt; phụ huynh chọn "Chữ �
   await expect(page.getByTestId('rainbow-card-right')).toContainText('Rê');
   await expect(page.getByTestId('rainbow-card-left')).toContainText('tiếp: Mi');
 });
+
+test('hình nốt lớn giữa cầu vồng; bé chọn "Chỉ khoá Sol" → nốt tay trái cũng vẽ khoá Sol (thấy đủ dòng kẻ phụ)', async ({ page }) => {
+  await page.goto('/?screen=rainbow-hands');
+  // Mặc định: lẫn khoá — tay trái khoá Fa.
+  await expect(page.getByTestId('rainbow-clef-choice')).toBeVisible();
+  await page.getByTestId('rainbow-clef-choice').getByRole('button', { name: /Chỉ khoá Sol/ }).click();
+  await page.getByTestId('rainbow-start').click();
+  const center = page.getByTestId('rainbow-center-notes');
+  await expect(center).toBeVisible();
+  // Nằm trong cảnh cầu vồng.
+  const scene = await page.getByTestId('rainbow-scene').boundingBox();
+  const box = await center.boundingBox();
+  expect(box!.y).toBeGreaterThan(scene!.y);
+  expect(box!.y + box!.height).toBeLessThanOrEqual(scene!.y + scene!.height + 1);
+  await expect(page.getByTestId('rainbow-note-card-left')).toHaveAttribute('data-clef', 'treble');
+  await expect(page.getByTestId('rainbow-note-card-left')).toHaveAttribute('data-midi', '48');
+  await expect(page.getByTestId('rainbow-note-card-left').locator('svg')).toBeVisible();
+  // Đô3 trên khoá Sol: nốt nằm thấp dưới khuông nhưng vẫn trong thẻ (không bị cắt).
+  const fit = await page.getByTestId('rainbow-note-card-left').evaluate((el) => {
+    const svg = el.querySelector('svg')!;
+    const [, vy, , vh] = svg.getAttribute('viewBox')!.split(' ').map(Number);
+    // Đầu nốt là ký tự font Bravura: lấy toạ độ đặt chữ (khung chữ gồm cả khoảng trống font, không dùng được).
+    const head = Number(svg.querySelector('.vf-notehead text')!.getAttribute('y'));
+    return { head, vy, vBottom: vy + vh };
+  });
+  expect(fit.head).toBeLessThanOrEqual(fit.vBottom - 8);
+  expect(fit.head).toBeGreaterThanOrEqual(fit.vy + 8);
+  // Đổi lại trong Phần phụ huynh: khoá Sol + khoá Fa (không mở ván mới).
+  await pressTogether(page, [48, 60]);
+  await expect(game(page)).toHaveAttribute('data-step', '1');
+  await page.getByTestId('rainbow-open-settings').click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Khoá Sol + khoá Fa' }).click();
+  await page.getByTestId('rainbow-close-modal').click();
+  await expect(game(page)).toHaveAttribute('data-step', '1');
+  await expect(page.getByTestId('rainbow-note-card-left')).toHaveAttribute('data-clef', 'bass');
+  await expect(page.getByTestId('rainbow-note-card-right')).toHaveAttribute('data-clef', 'treble');
+});
+

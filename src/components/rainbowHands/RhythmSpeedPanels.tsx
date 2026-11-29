@@ -20,57 +20,133 @@ const HAND_TITLE: Record<Hand, string> = { left: 'Tay trái', right: 'Tay phải
 
 // ── Hình nốt của lộ trình (thay chữ Đô Rê Mi) ─────────────────────────────────
 
-/** Khoá thẻ hình nốt: phím + tay (khoá Sol tay phải, khoá Fa tay trái) + trường độ (không có = nốt đen). */
-export const noteCardKey = (midi: number, hand: Hand, duration?: string) => `${midi}|${hand}|${duration ?? 'q'}`;
+export type ClefMode = 'mixed' | 'treble';
+
+/** Khoá vẽ nốt của tay: chỉ khoá Sol → cả hai tay khoá Sol; lẫn → tay trái khoá Fa. */
+export const clefFor = (hand: Hand, clefMode: ClefMode) => (hand === 'left' && clefMode === 'mixed' ? ('bass' as const) : ('treble' as const));
+
+/**
+ * Dải cắt theo khoá: chỉ khoá Sol → tay trái (tới Đô2) nằm dưới khuông nhiều dòng kẻ phụ → dải cao hơn,
+ * dùng cho MỌI thẻ để hai tay cùng tỉ lệ.
+ */
+const TREBLE_ONLY_BAND = { top: 38, height: 165 };
+
+/** Khoá thẻ hình nốt: phím + khoá + trường độ (không có = nốt đen). */
+export const noteCardKey = (midi: number, clef: string, duration?: string) => `${midi}|${clef}|${duration ?? 'q'}`;
 
 /** Thẻ khuông nhỏ cho MỌI nốt của lộ trình — vẽ một lần (VexFlow, font nhúng). */
-export function useRouteNoteCards(steps: readonly RouteStep[]) {
+export function useRouteNoteCards(steps: readonly RouteStep[], clefMode: ClefMode = 'mixed') {
   const cards = useMemo(() => {
     const seen = new Map<string, { key: string; notation: string; clef: 'treble' | 'bass' }>();
     for (const s of steps)
       for (const n of s.notes) {
-        const key = noteCardKey(n.midi, n.hand, s.duration);
-        if (!seen.has(key)) seen.set(key, { key, notation: cardNotation(midiToName(n.midi), s.duration ?? 'q'), clef: n.hand === 'left' ? 'bass' : 'treble' });
+        const clef = clefFor(n.hand, clefMode);
+        const key = noteCardKey(n.midi, clef, s.duration);
+        if (!seen.has(key)) seen.set(key, { key, notation: cardNotation(midiToName(n.midi), s.duration ?? 'q'), clef });
       }
     return [...seen.values()];
-  }, [steps]);
-  return useStaffCards(cards, undefined, { timeSignature: false });
+  }, [steps, clefMode]);
+  return useStaffCards(cards, undefined, { timeSignature: false, ...(clefMode === 'treble' ? { band: TREBLE_ONLY_BAND } : {}) });
 }
 
 /** Hình nốt trên khuông nhỏ (có khoá) — thay cho chữ tên nốt. */
-export function NoteCard({ svgs, midi, hand, duration, className, testId }: { svgs: Map<string, string> | null; midi: number; hand: Hand; duration?: string; className: string; testId?: string }) {
+export function NoteCard({
+  svgs,
+  midi,
+  hand,
+  duration,
+  className,
+  testId,
+  clefMode = 'mixed',
+}: {
+  svgs: Map<string, string> | null;
+  midi: number;
+  hand: Hand;
+  duration?: string;
+  className: string;
+  testId?: string;
+  clefMode?: ClefMode;
+}) {
   return (
     <span
       className={`inline-block overflow-hidden rounded-lg bg-white text-slate-900 ring-1 ring-slate-300 [&>svg]:h-full [&>svg]:w-full ${className}`}
       data-testid={testId}
       data-midi={midi}
+      data-clef={clefFor(hand, clefMode)}
       role="img"
       aria-label="Hình nốt cần đánh"
-      dangerouslySetInnerHTML={{ __html: svgs?.get(noteCardKey(midi, hand, duration)) ?? '' }}
+      dangerouslySetInnerHTML={{ __html: svgs?.get(noteCardKey(midi, clefFor(hand, clefMode), duration)) ?? '' }}
     />
+  );
+}
+
+/**
+ * Hình nốt LỚN giữa cầu vồng: nốt cần đánh của từng tay (tay trái bên trái, tay phải bên phải), có nhãn tay.
+ * Tay đã đánh đúng bước này → mờ + dấu ✓.
+ */
+export function CenterNotes({ step, hands, handsDone, clefMode }: { step: RouteStep; hands: readonly Hand[]; handsDone: readonly Hand[]; clefMode: ClefMode }) {
+  // Mảng phải ổn định: mảng mới mỗi lần vẽ → useStaffCards vẽ lại → setState → vòng lặp vô hạn.
+  const steps = useMemo(() => [step], [step]);
+  const svgs = useRouteNoteCards(steps, clefMode);
+  return (
+    <div className="pointer-events-none absolute inset-x-0 top-[30%] bottom-[14%] z-10 flex items-center justify-center gap-[3%]" data-testid="rainbow-center-notes">
+      {hands.map((h) => {
+        const n = step.notes.find((x) => x.hand === h);
+        if (!n) return null;
+        const c = HAND_CHAR[h];
+        const done = handsDone.includes(h);
+        return (
+          <div key={h} className={`flex h-full min-h-0 flex-col items-center gap-1 transition-opacity ${done ? 'opacity-50' : ''}`}>
+            <span className="relative aspect-[4/3] min-h-0 flex-1 rounded-2xl shadow-lg">
+              <NoteCard svgs={svgs} midi={n.midi} hand={h} duration={step.duration} clefMode={clefMode} className={`h-full w-full ring-4 ${c.ring}`} testId={`rainbow-note-card-${h}`} />
+              {done && <span className="absolute -top-3 -right-3 rounded-full bg-emerald-500 px-2 text-xl font-black text-white shadow">✓</span>}
+            </span>
+            <span className={`shrink-0 rounded-full px-3 text-sm font-black ring-2 ${c.bg} ${c.text} ${c.ring}`}>
+              {c.icon} {h === 'left' ? 'TAY TRÁI' : 'TAY PHẢI'}
+            </span>
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
 // ── Trường độ ────────────────────────────────────────────────────────────────
 
 /** Thẻ hình nốt (khuông nhỏ, khoá theo tay) của mọi bước — vẽ một lần cho cả lượt. */
-function useDurationCards(steps: readonly RouteStep[]) {
+function useDurationCards(steps: readonly RouteStep[], clefMode: ClefMode) {
   const cards = useMemo(
     () =>
       steps.flatMap((s, i) =>
-        s.duration ? s.notes.map((n) => ({ key: `${i}|${n.hand}`, notation: cardNotation(midiToName(n.midi), s.duration!), clef: n.hand === 'left' ? ('bass' as const) : ('treble' as const) })) : [],
+        s.duration ? s.notes.map((n) => ({ key: `${i}|${n.hand}`, notation: cardNotation(midiToName(n.midi), s.duration!), clef: clefFor(n.hand, clefMode) })) : [],
       ),
-    [steps],
+    [steps, clefMode],
   );
-  return useStaffCards(cards, undefined, { timeSignature: false });
+  return useStaffCards(cards, undefined, { timeSignature: false, ...(clefMode === 'treble' ? { band: TREBLE_ONLY_BAND } : {}) });
 }
 
 /**
  * Dải trường độ: bước hiện tại (to) + 3 bước tiếp theo, mỗi bước hình nốt + tên + số phách; thanh giữ phím từng tay
  * (đàn MIDI / bàn phím ảo). Micro → ghi "không đo giữ phím".
  */
-export function DurationStrip({ steps, index, hands, engine, now, micOnly }: { steps: readonly RouteStep[]; index: number; hands: readonly Hand[]; engine: RainbowEngine; now: number; micOnly: boolean }) {
-  const svgs = useDurationCards(steps);
+export function DurationStrip({
+  steps,
+  index,
+  hands,
+  engine,
+  now,
+  micOnly,
+  clefMode,
+}: {
+  steps: readonly RouteStep[];
+  index: number;
+  hands: readonly Hand[];
+  engine: RainbowEngine;
+  now: number;
+  micOnly: boolean;
+  clefMode: ClefMode;
+}) {
+  const svgs = useDurationCards(steps, clefMode);
   const hand = hands.includes('right') ? 'right' : 'left';
   // Nốt dài đang giữ (chưa hết số phách) vẫn là thẻ sáng — bé thấy mình đang giữ nốt gì.
   const held = engine.lastHold(hand);
