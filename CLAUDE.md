@@ -150,3 +150,18 @@ Luồng dữ liệu: `AudioWorklet → AudioInput.frames → PitchDetector.detec
   `vite.config.ts` đọc VERSION → `__APP_VERSION__` (không có file → "dev"); không tự sinh phiên bản lúc build,
   không ghi vào `version` của package.json.
 - Deploy: GitHub Actions `.github/workflows/deploy.yml` (đặt `BASE_PATH=/<repo>/`).
+
+<!-- VADS:BEGIN version=1.1 sha256=4c7b6f2a2289da85ded9b5b1dfd202540861cba29df24468a79c7d1b90ea4869 -->
+## VIET AI DEVELOPMENT STANDARD
+
+Dự án này áp dụng VADS v1.1: `D:\Projects\VIET AI DEVELOPMENT STANDARD\baseline\v1.1\BASELINE.md`. Tầng M và 27 điều khoản bắt buộc (`TIERING.md` §4) luôn áp dụng; các tầng còn lại áp dụng theo mức rủi ro và đặc điểm dự án. Khối này do `tools\vads.py` của repo Standard quản lý, không sửa tay.
+
+```yaml
+development_standard: "VADS 1.1"
+project_baseline: "Chưa có Baseline chính thức; quy tắc dự án: CLAUDE.md + docs/architecture.md"
+rule_update_policy: approved_only
+task_rule_version_lock: true
+```
+
+Quy tắc được miễn (N/A) đã duyệt: không có
+<!-- VADS:END -->
