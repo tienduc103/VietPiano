@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 /**
  * Thư viện bài học ban đầu.
  * Các bài hát đều là giai điệu dân gian / thuộc phạm vi công cộng (public domain),
@@ -8,7 +9,7 @@ import { buildAccompaniment, REPERTOIRE_DEFS } from './repertoire';
 import { HAPPY_BIRTHDAY_LESSONS } from './arrangements/happyBirthday';
 import type { Lesson } from './types';
 
-type LessonDef = Omit<Lesson, 'notes' | 'accompaniment'> & { notation: string; accompanimentNotation?: string };
+export type LessonDef = Omit<Lesson, 'notes' | 'accompaniment'> & { notation: string; accompanimentNotation?: string };
 
 /** Giai điệu tay phải Romance d'Amour bản piano dễ Rê thứ (16 ô nhịp, có số ngón tay). */
 export const ROMANCE_MELODY =
@@ -46,6 +47,18 @@ const ODE_MELODY =
 const AULD_RH =
   'F4/qd F4/8 F4 A4 | G4/qd F4/8 G4 A4 | F4/qd F4/8 A4 C5 | D5/hd D5 | ' +
   'C5/qd A4/8 A4 F4 | G4/qd F4/8 G4 A4 | F4/qd D4/8 D4 C4';
+
+/**
+ * Canon in D (trung cấp): tay trái rải hợp âm móc đơn 4 ô theo vòng bè trầm. Bản in lên Rê4 / Si3 ở nốt thứ tư; tay phải xuống tới Si3
+ * nên hạ một quãng 8 (Rê3 / Si2) — tay trái phải thấp hơn mọi nốt tay phải để micro lọc phần đệm.
+ */
+const CANON_LH_ARPEGGIO =
+  'D3/8 F#3/8 A3/8 D3/8 A2/8 C#3/8 E3/8 A3/8 | B2/8 D3/8 F#3/8 B2/8 F#2/8 A2/8 C#3/8 F#3/8 | ' +
+  'G2/8 B2/8 D3/8 G3/8 D2/8 F#2/8 A2/8 D3/8 | G2/8 B2/8 D3/8 G3/8 A2/8 C#3/8 E3/8 A3/8';
+
+/** Canon in D (trung cấp): 4 ô đoạn nhắc lại cuối bài (bản in có dấu nhắc lại). */
+const CANON_INTERMEDIATE_ENDING =
+  'D5/qd A5/8:4 A5/8 B5/8 A5/8 G5/8 | F#5/qd F#5/8:3 F#5/8 G5/8 F#5/8 E5/8 | D5/qd D5/8:4 D5 A4 | D5/8 C5/8 B4/8 C5/8 C#5/h:4';
 
 /** Pedal thay mỗi ô nhịp từ ô `first` tới ô `last` (chỉ số ô gồm cả ô lấy đà). */
 const pedalEachMeasure = (first: number, last: number) =>
@@ -596,6 +609,27 @@ const defs: LessonDef[] = [
       'G4 G4 F4 F4 | E4 E4 D4/h | C4 C4 G4 G4 | A4 A4 G4/h | F4 F4 E4 E4 | D4 D4 C4/h',
   },
   {
+    id: 'song-abc-song',
+    title: 'A B C Song (Mozart)',
+    description: 'Cùng giai điệu "Twinkle Twinkle" nhưng nhịp 2/4, 3 dòng với sắc thái to – nhỏ – to (f – p – f).',
+    category: 'song',
+    clef: 'treble',
+    timeSignature: [2, 4],
+    difficulty: 1,
+    hand: 'right',
+    tempo: 80,
+    source: 'Giai điệu "Ah! vous dirai-je, maman" (Pháp, thế kỷ 18; Mozart viết biến tấu) — phạm vi công cộng; chỉ chép giai điệu, tự ghi lại theo sách tập đàn',
+    notation:
+      'C4 C4 | G4 G4 | A4 A4 | G4/h | F4 F4 | E4 E4 | D4 D4 | C4/h | ' +
+      'G4 G4 | F4 F4 | E4 E4 | D4/h | G4 G4 | F4 F4 | E4 E4 | D4/h | ' +
+      'C4 C4 | G4 G4 | A4 A4 | G4/h | F4 F4 | E4 E4 | D4 D4 | C4/h',
+    dynamics: [
+      { index: 0, mark: 'f' },
+      { index: 21, mark: 'p' },
+      { index: 28, mark: 'f' },
+    ],
+  },
+  {
     id: 'song-mary-lamb',
     title: 'Mary Had a Little Lamb',
     description: 'Bài hát thiếu nhi Mỹ, chỉ dùng 4 nốt Đô Rê Mi Sol.',
@@ -618,8 +652,41 @@ const defs: LessonDef[] = [
     hand: 'right',
     tempo: 60,
     source: 'Đồng dao Anh "Hot Cross Buns" (thế kỷ 18) — phạm vi công cộng',
-    // Theo bản "1. Bánh nóng giòn" (sách PPS): nốt Đô + dấu lặng đen cuối ô → Đô nốt trắng (bài thư viện không có dấu lặng).
-    notation: 'E4:3 D4:2 | C4/h:1 | E4:3 D4:2 | C4/h:1 | C4:1 C4:1 | D4:2 D4:2 | E4:3 D4:2 | C4/h:1',
+    // Đúng bản "1. Bánh nóng giòn" (sách PPS): toàn nốt đen, ô 2, 4, 8 là Đô + dấu lặng đen (bài kết bằng dấu lặng như bản in).
+    // Số ngón theo số ghi trên trang sách người dùng gửi.
+    notation: 'E4:3 D4:2 | C4:1 R | E4:3 D4:2 | C4:1 R | C4:1 C4:1 | D4:2 D4:2 | E4:3 D4:2 | C4:1 R',
+  },
+  {
+    id: 'song-melody-of-dreams',
+    title: 'Giai điệu của những giấc mơ (A Melody of Dreams)',
+    description: 'Năm nốt Đô – Rê – Mi – Fa – Sol đi lên từng bậc, có dấu lặng đen cuối câu để bé lấy hơi.',
+    category: 'song',
+    clef: 'treble',
+    timeSignature: [4, 4],
+    difficulty: 1,
+    hand: 'right',
+    tempo: 60,
+    source: 'Giai điệu dân gian (Traditional) — phạm vi công cộng',
+    // Đúng bản "2. Giai điệu của những giấc mơ" (sách PPS): 8 ô, giữ nguyên dấu lặng đen ô 2, 4, 6; bản in không ghi ngón.
+    notation:
+      'C4 D4 E4 C4 | D4 E4 F4 R | D4 E4 F4 D4 | E4 F4 G4 R | ' +
+      'C4 D4 E4 C4 | D4 E4 F4 R | G4 F4 E4 D4 | C4/w',
+  },
+  {
+    id: 'song-mary-lamb-alternating',
+    title: 'Chú cừu nhỏ của bạn Mary (hai tay thay phiên)',
+    description: 'Tay phải hát câu đầu trên khuông Sol, tay trái hát câu sau thấp hơn một quãng tám trên khuông Fa.',
+    category: 'song',
+    clef: 'grand',
+    timeSignature: [4, 4],
+    difficulty: 1,
+    hand: 'both',
+    tempo: 60,
+    source: 'Bài hát Mỹ "Mary Had a Little Lamb" (Lowell Mason, 1830s) — phạm vi công cộng',
+    // Đúng bản "3. Chú cừu nhỏ của bạn Mary" (sách PPS): ô 1–4 tay phải (tay trái nghỉ), ô 5–8 tay trái (tay phải nghỉ); bản in không ghi ngón.
+    notation:
+      'RH E4 D4 C4 D4 | E4 E4 E4/h | D4 D4 D4/h | E4 G4 G4/h | ' +
+      'LH E3 D3 C3 D3 | E3 E3 E3/h | D3 D3 E3 D3 | C3/w',
   },
   {
     id: 'song-frere-jacques',
@@ -894,7 +961,7 @@ const defs: LessonDef[] = [
     id: 'song-canon-in-d-easy',
     title: 'Canon in D',
     description:
-      'Bản dễ cho người mới (Rê trưởng, nhịp 4/4, Andantino): tay phải giai điệu nốt trắng rồi nốt đen, tay trái rải hợp âm móc đơn ' +
+      'Bản dễ cho người mới (Rê trưởng, nhịp 4/4, Andantino): tay phải giai điệu nốt trắng, quãng ba rồi nốt đen hai bè, tay trái rải hợp âm móc đơn ' +
       'theo vòng Rê – La – Si thứ – Fa thăng thứ – Sol – Rê – Sol – La. Đàn MIDI: chấm cả hai tay. Micro: chỉ chấm giai điệu tay phải.',
     category: 'song',
     clef: 'grand',
@@ -904,14 +971,16 @@ const defs: LessonDef[] = [
     hand: 'both',
     tempo: 76,
     source:
-      'Johann Pachelbel (khoảng 1680) — phạm vi công cộng; theo bản piano dễ "Easy/Beginner". App chỉ chấm một nốt: tay phải lấy bè trên ' +
-      '(ô 9 nốt đầu lấy bè dưới vì bè trên nghỉ, ô 14 lấy bè dưới), nốt cao hơn Đô6 hạ một quãng tám (ô 13, 16, 17)',
+      'Johann Pachelbel (khoảng 1680) — phạm vi công cộng; theo bản piano dễ "Easy/Beginner". Bản in có hai bè tay phải (ô 9–16): ' +
+      'nốt bè dưới ghi thành nốt hoà âm cùng phách với nốt bè trên (ô 9 nốt đầu là bè dưới vì bè trên nghỉ)',
     notation:
-      // Ô 1–8: nốt trắng (ô 5–8 bản in là quãng ba, lấy nốt trên).
-      'F#5/h E5/h | D5/h C#5/h | B4/h A4/h | B4/h C#5/h | F#5/h E5/h | D5/h C#5/h | B4/h A4/h | B4/h C#5/h | ' +
-      // Ô 9–16: nốt đen.
-      'D5 F#5 A5 G5 | F#5 D5 F#5 E5 | D5 B4 D5 A5 | G5 B5 A5 G5 | F#5 D5 E5 C#5 | F#5 D5 F#5 E5 | B5 G5 A5 F#5 | ' +
-      'G5 D5 D5/qd C#5/8 | D5/w',
+      // Ô 1–4: nốt trắng; ô 5–8: quãng ba / quãng sáu nốt trắng.
+      'F#5/h E5/h | D5/h C#5/h | B4/h A4/h | B4/h C#5/h | ' +
+      'D5+F#5/h C#5+E5/h | B4+D5/h A4+C#5/h | G4+B4/h F#4+A4/h | G4+B4/h E4+C#5/h | ' +
+      // Ô 9–17: bè trên nốt đen, bè dưới (nốt trắng trên bản in) đánh cùng nốt bè trên.
+      'D5 F#5 C#5+A5 G5 | B4+F#5 D5 A4+F#5 E5 | G4+D5 B4 F#4+D5 A5 | E5+G5 B5 C#5+A5 G5 | ' +
+      'D5+F#5 D5 E5 A5+C#6 | F#5+D6 D5+F#5 F#5+A5 E5+A5 | D5+B5 G5 D5+A5 F#5 | ' +
+      'G5 D6 A5+D6/qd C#6/8 | F#5+D6/w',
     accompanimentNotation:
       'D3/8 F#3/8 A3/8 D3/8:3 A2/8 E3/8 A3/8 C#3/8:3 | B2/8 D3/8 F#3/8 B2/8:3 F#2/8 C#3/8 F#3/8 A2/8:4 | ' +
       'G2/8 B2/8 D3/8 G2/8 D2/8:2 F#2/8 A2/8 D3/8 | G2/8:5 E3/8 B2/8 D3/8 A2/8:5 E3/8 A3/8 C#3/8 | ' +
@@ -926,8 +995,76 @@ const defs: LessonDef[] = [
       { index: 16, mark: 'mp' },
       { index: 44, mark: 'mf' },
     ],
+    // "cresc. - - -" ở ô 13.
+    hairpins: [{ from: 32, to: 35, type: 'cresc' }],
     // Bản in không ghi pedal; mỗi ô hai hợp âm nên chỉ đạp ở nốt kết cho tiếng ngân.
     pedal: [{ from: 16, to: 16 }],
+  },
+  {
+    id: 'song-canon-in-d-intermediate',
+    title: 'Canon in D (trung cấp)',
+    description:
+      'Bản "dễ có số ngón" mức trung cấp (Rê trưởng, nhịp 4/4): 4 ô dạo đầu chỉ tay trái, rồi tay phải đi qua các biến tấu nốt trắng → quãng ba → nốt đen → móc đơn → móc kép, ' +
+      'tay trái rải hợp âm rồi giữ nốt trắng theo vòng bè trầm Rê – La – Si – Fa thăng – Sol – Rê – Sol – La; 4 ô cuối chơi hai lần. ' +
+      'Đàn MIDI: chấm cả hai tay. Micro: chỉ chấm giai điệu tay phải.',
+    category: 'song',
+    clef: 'grand',
+    timeSignature: [4, 4],
+    keySignature: 'D',
+    difficulty: 3,
+    hand: 'both',
+    // Bản in: nốt trắng = 50.
+    tempo: 100,
+    sections: [
+      { measure: 5, label: 'A' },
+      { measure: 13, label: 'B' },
+      { measure: 21, label: 'C' },
+      { measure: 29, label: 'D' },
+      { measure: 37, label: 'E' },
+      { measure: 45, label: 'F' },
+    ],
+    source:
+      'Johann Pachelbel (khoảng 1680) — phạm vi công cộng; theo bản piano "Canon in D – An easy version with fingering" (Intermediate). ' +
+      'Số ô như bản in; đoạn nhắc lại ô 45–48 viết ra hai lần; ô 1–12 nốt rải thứ tư tay trái hạ một quãng 8 (tay trái phải thấp hơn tay phải)',
+    notation:
+      // Ô 1–4: dạo đầu, tay phải nghỉ (Chờ nốt bắt đầu chờ từ ô 5).
+      'R/w | R/w | R/w | R/w | ' +
+      // A — ô 5–12: nốt trắng rồi quãng ba.
+      'F#5/h:4 E5/h:3 | D5/h:1 C#5/h:3 | B4/h:1 A4/h:2 | B4/h:1 C#5/h:2 | ' +
+      'D5+F#5/h C#5+E5/h | B4+D5/h A4+C#5/h | G4+B4/h F#4+A4/h | G4+B4/h A4+C#5/h | ' +
+      // B — ô 13–20: nốt đen.
+      'D4:1 F#4 A4 G4 | F#4 D4 F#4 E4 | D4 B3:(2) D4:(1) A4:4 | G4 B4 A4 G4:1 | ' +
+      'F#4:(3) D4:2 E4:(1) C#5:3 | D5:(1) F#5:3 A5:5 A4:1 | B4:5 G4:3 A4:4 F#4:2 | D4:1 D5:5 C#5:4 R | ' +
+      // C — ô 21–28: móc đơn.
+      'D5/8:5 C#5/8 D5/8 D4/8:(1) C#4/8:(2) A4/8 E4/8 F#4/8 | D4/8 D5/8 C#5/8 B4/8:1 C#5/8 F#5/8 A5/8 B5/8 | ' +
+      'G5/8:4 F#5/8 E5/8 G5/8:5 F#5/8:4 E5/8 D5/8:(1) C#5/8:(4) | B4/8:3 A4/8 G4/8:(1) F#4/8:(3) E4/8 G4/8 F#4/8 E4/8 | ' +
+      'D4/8 E4/8 F#4/8 G4/8 A4/8 E4/8 A4/8 G4/8 | F#4/8:2 B4/8 A4/8 G4/8 A4/8:4 G4/8 F#4/8 E4/8:(1) | ' +
+      'D4/8:(2) B3/8 B4/8:3 C#5/8 D5/8 C#5/8 B4/8:(1) A4/8:(4) | G4/8:3 F#4/8 E4/8 B4/8 A4/8 B4/8 A4/8:4 G4/8:2 | ' +
+      // D — ô 29–36: nốt đen / trắng lên Rê6.
+      'F#4:1 F#5:5 E5/h:2 | R D5 F#5/h:2 | B5/h:4 A5/h:2 | B5/h C#6/h | D6 D5:1 C#5/h:(2) | R B4 D5/h | D5/h:1 R D5 | D5 F#5 E5 A5 | ' +
+      // E — ô 37–44: móc kép.
+      'A5/8:5 F#5/16 G5/16 A5/8 F#5/16 G5/16 A5/16 A4/16 B4/16 C#5/16:(3) D5/16:1 E5/16 F#5/16 G5/16 | ' +
+      'F#5/8 D5/16 E5/16 F#5/8 F#4/16:(2) G4/16:1 A4/16:2 B4/16 A4/16 G4/16 A4/16:4 F#4/16 G4/16 A4/16 | ' +
+      'G4/8:3 B4/16 A4/16 G4/8 F#4/16 E4/16 F#4/16:3 E4/16 D4/16 E4/16 F#4/16:(3) G4/16:1 A4/16 B4/16 | ' +
+      'G4/8 B4/16 A4/16 B4/8 C#5/16 D5/16 A4/16:1 B4/16 C#5/16:(3) D5/16:(1) E5/16 F#5/16 G5/16 A5/16 | ' +
+      'F#5/8:3 D5/16 E5/16 F#5/8 E5/16 D5/16 E5/16:3 C#5/16:2 D5/16:(1) E5/16 F#5/16 E5/16 D5/16 C#5/16:(2) | ' +
+      'D5/8 B4/16 C#5/16:3 D5/8 D4/16:1 E4/16 F#4/16 G4/16 F#4/16:2 E4/16 F#4/16 D5/16:4 C#5/16 D5/16 | ' +
+      'B4/8 D5/16 C#5/16 B4/8 A4/16 G4/16:(2) A4/16 G4/16 F#4/16 G4/16 A4/16:(1) B4/16 C#5/16 D5/16 | ' +
+      'B4/8 D5/16 C#5/16 D5/8 C#5/16 B4/16 C#5/16 D5/16 E5/16 D5/16 C#5/16 D5/16 B4/16 C#5/16 | ' +
+      // F — ô 45–48: đoạn nhắc lại (có Đô hoàn ở ô 48), viết ra hai lần; ô 49 kết.
+      CANON_INTERMEDIATE_ENDING + ' | ' + CANON_INTERMEDIATE_ENDING + ' | D5/w',
+    accompanimentNotation:
+      'D3/8:5 F#3/8:3 A3/8:2 D3/8 A2/8 C#3/8 E3/8 A3/8 | ' + CANON_LH_ARPEGGIO.slice(CANON_LH_ARPEGGIO.indexOf('|') + 2) + ' | ' +
+      CANON_LH_ARPEGGIO + ' | ' + CANON_LH_ARPEGGIO + ' | ' +
+      Array.from({ length: 10 }, () => 'D3/h A2/h | B2/h F#2/h | G2/h D2/h | G2/h A2/h').join(' | ') + ' | D3/w',
+    // Bản in không ghi pedal; tay trái đổi hợp âm mỗi nửa ô → thay pedal mỗi hai phách.
+    pedal: [
+      ...Array.from({ length: 52 }, (_, i) => [
+        { from: i, to: i, toBeat: 2 },
+        { from: i, to: i, fromBeat: 2 },
+      ]).flat(),
+      { from: 52, to: 52 },
+    ],
   },
   {
     id: 'song-tieng-duong-cam',
@@ -1215,7 +1352,23 @@ const repertoireDefs: LessonDef[] = REPERTOIRE_DEFS.map((r) => {
   };
 });
 
-const parsed: Lesson[] = [...defs, ...repertoireDefs].map(({ notation, accompanimentNotation, ...rest }) => ({
+/**
+ * Bài cá nhân (`personal/*.ts`, đã .gitignore — xem personal/README.md): bài người dùng tự nhập để tập riêng trên máy,
+ * KHÔNG commit, KHÔNG có trên bản deploy (GitHub Actions build từ repo nên không thấy file). Mỗi file `export const lessons: LessonDef[]`.
+ */
+function loadPersonal(): Record<string, { lessons?: LessonDef[] }> {
+  try {
+    return import.meta.glob<{ lessons?: LessonDef[] }>('./personal/*.ts', { eager: true });
+  } catch {
+    return {}; // chạy ngoài Vite (Playwright / script Node): không có import.meta.glob → không có bài cá nhân
+  }
+}
+const personalModules = loadPersonal();
+const personalDefs: LessonDef[] = Object.keys(personalModules)
+  .sort()
+  .flatMap((k) => personalModules[k].lessons ?? []);
+
+const parsed: Lesson[] = [...defs, ...repertoireDefs, ...personalDefs].map(({ notation, accompanimentNotation, ...rest }) => ({
   ...rest,
   notes: parseNotes(notation),
   ...(accompanimentNotation ? { accompaniment: parseAccompaniment(accompanimentNotation) } : {}),

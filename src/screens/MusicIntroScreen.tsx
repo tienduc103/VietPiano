@@ -43,7 +43,7 @@ export function MusicIntroScreen() {
     <div className="h-full overflow-y-auto" data-testid="music-intro">
       <div className="mx-auto max-w-6xl px-6 pt-[calc(1.5rem+env(safe-area-inset-top,0px)+var(--fullscreen-top-gap))] pb-16">
         <header className="flex flex-wrap items-center gap-3 pl-10">
-          <Button variant="ghost" className="px-2" aria-label="Về Làm quen từng nốt" onClick={() => navigate({ name: 'supplement' })} data-testid="music-intro-back">
+          <Button variant="ghost" className="px-2" midiNav="back" aria-label="Về Làm quen từng nốt" onClick={() => navigate({ name: 'supplement' })} data-testid="music-intro-back">
             <Icon name="back" />
           </Button>
           <div className="min-w-0 flex-1">

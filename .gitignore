@@ -8,3 +8,8 @@ playwright-report
 .vscode/*
 !.vscode/extensions.json
 e2e/.fixtures
+# Nhật ký Biểu diễn (tạm thời, docs/perform-log.md): log của người chơi — không đưa lên git
+logs/
+# Bài nhạc cá nhân (có thể còn bản quyền): chỉ dùng riêng trên máy, không commit / không deploy
+src/core/lessons/personal/*
+!src/core/lessons/personal/README.md

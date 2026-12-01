@@ -6,7 +6,7 @@ import { LESSONS } from './library';
 import { parseAccompaniment, parseNotes, splitMeasures } from './notation';
 import { lessonManager } from './LessonManager';
 import { buildAccompaniment } from './repertoire';
-import { accompanimentByNote, fingerText, isAccompanimentMidi, measureLength, sectionAt, type Hand, type Lesson } from './types';
+import { accompanimentByNote, DURATION_BEATS, fingerText, isAccompanimentMidi, measureLength, sectionAt, type Hand, type Lesson } from './types';
 
 describe('ký hiệu bài học', () => {
   it('phân tích chuỗi nốt với trường độ mặc định', () => {
@@ -113,12 +113,16 @@ describe('thư viện bài học', () => {
     measures.forEach((m, i) => expect(m.beats).toBeCloseTo(i === 0 && lesson.pickup ? lesson.pickup : full, 9));
   });
 
-  it.each(LESSONS.map((l) => [l.id, l] as const))('%s: nốt nằm trong tầm nhận diện micro, không có dấu lặng', (_id, lesson) => {
-    for (const n of lesson.notes) {
-      // Màn Luyện tập (PracticeEngine) chờ từng nốt — dấu lặng chỉ dùng ở bài tiết tấu của giáo trình.
-      expect(n.rest).toBeUndefined();
+  it.each(LESSONS.map((l) => [l.id, l] as const))('%s: nốt nằm trong tầm nhận diện micro; mở đầu bằng dấu lặng chỉ ở bài có tay trái chơi', (_id, lesson) => {
+    // Màn Luyện tập không chờ dấu lặng (bỏ khỏi dòng tập, bước trước kéo tới bước kế; Biểu diễn giữ đúng phách).
+    // Dấu lặng giữa bài được phép (vd dấu lặng đen cuối câu "Giai điệu của những giấc mơ" như bản in);
+    // dấu lặng ĐẦU bài là đoạn dạo đầu → chỉ hợp lý khi tay trái vẫn chơi (vd 4 ô đầu Canon).
+    if (lesson.notes[0].rest) expect(lesson.accompaniment?.length, lesson.id).toBeGreaterThan(0);
+    expect(lesson.notes.some((n) => !n.rest)).toBe(true);
+    for (const n of lesson.notes.filter((x) => !x.rest)) {
       expect(n.midi).toBeGreaterThanOrEqual(36);
-      expect(n.midi).toBeLessThanOrEqual(84);
+      // NoteRecognizer nhận tới C8 (108); thư viện cho giai điệu tới Mi6 (88) để giữ đúng quãng bản in (Canon in D lên Rê6).
+      expect(n.midi).toBeLessThanOrEqual(88);
     }
   });
 
@@ -170,9 +174,10 @@ describe('thư viện bài học', () => {
     accMidis.forEach((m) => expect(m).toBeGreaterThanOrEqual(36));
     // Giai điệu là tay phải; mọi nốt đệm thấp hơn giai điệu để lọc được nốt tay trái khi chấm.
     lesson.notes.forEach((n) => expect(n.hand ?? 'right').toBe('right'));
-    expect(Math.max(...accMidis)).toBeLessThan(Math.min(...lesson.notes.map((n) => n.midi)));
+    const played = lesson.notes.filter((n) => !n.rest);
+    expect(Math.max(...accMidis)).toBeLessThan(Math.min(...played.map((n) => n.midi)));
     accMidis.forEach((m) => expect(isAccompanimentMidi(lesson, m)).toBe(true));
-    lesson.notes.forEach((n) => expect(isAccompanimentMidi(lesson, n.midi)).toBe(false));
+    played.forEach((n) => expect(isAccompanimentMidi(lesson, n.midi)).toBe(false));
   });
 
   it('chữ đánh dấu đoạn theo số ô nhịp in trên bản nhạc (ô lấy đà không đánh số)', () => {
@@ -192,10 +197,23 @@ describe('thư viện bài học', () => {
     }
   });
 
-  it.each(withAccompaniment.map((l) => [l.id, l] as const))('%s: mọi nốt đệm được gán cho một nốt giai điệu (chấm hai tay)', (_id, lesson) => {
+  it.each(withAccompaniment.map((l) => [l.id, l] as const))('%s: mọi nốt đệm (trừ đoạn dạo đầu) được gán cho một nốt giai điệu (chấm hai tay)', (_id, lesson) => {
     const left = accompanimentByNote(lesson)!;
     expect(left).toHaveLength(lesson.notes.length);
-    expect(left.flatMap((s) => s.midis)).toEqual(lesson.accompaniment!.flatMap((n) => n.midis));
+    // Đoạn dạo đầu (đệm bắt đầu trước nốt giai điệu đầu tiên) không thuộc bước nào; nốt dấu lặng không mang tay trái.
+    let lead = 0;
+    for (const n of lesson.notes) {
+      if (!n.rest) break;
+      lead += DURATION_BEATS[n.duration];
+    }
+    let at = 0;
+    const afterLead = lesson.accompaniment!.filter((c) => {
+      const ok = at >= lead - 1e-9;
+      at += DURATION_BEATS[c.duration];
+      return ok;
+    });
+    expect(left.flatMap((s) => s.midis)).toEqual(afterLead.flatMap((n) => n.midis));
+    lesson.notes.forEach((n, i) => n.rest && expect(left[i].midis).toEqual([]));
     left.forEach((s) => expect(s.fingers).toHaveLength(s.midis.length));
   });
 
@@ -269,6 +287,15 @@ describe('thư viện bài học', () => {
       ['D5', 'mp'],
       ['G5', 'mf'],
     ]);
+    // Quãng ba ô 5–8, hai bè ô 9–16, nốt cao đúng quãng như bản in (Đô#6, Rê6), cresc. ô 13.
+    expect(lesson.notes[8]).toMatchObject({ pitch: 'F#5', harmony: [{ pitch: 'D5' }] });
+    expect(lesson.notes.slice(-4).map((n) => [n.pitch, n.duration])).toEqual([
+      ['D6', 'q'],
+      ['D6', 'qd'],
+      ['C#6', '8'],
+      ['D6', 'w'],
+    ]);
+    expect(lesson.hairpins).toEqual([{ from: 32, to: 35, type: 'cresc' }]);
   });
 
   it.each(pedalSongs)('%s: hai tay, pedal thay mỗi ô có tay trái (ô lấy đà không đạp)', (id) => {
@@ -280,10 +307,18 @@ describe('thư viện bài học', () => {
     expect(played).toHaveLength(lesson.pickup ? acc.length - 1 : acc.length);
   });
 
-  it('mọi bài khuông đôi trong thư viện đều có pedal và chọn được tay', () => {
+  // Bài chép đúng bản in sách mà bản in không có ký hiệu pedal (bài nhập môn hai tay thay phiên).
+  const PRINTED_WITHOUT_PEDAL = new Set(['song-mary-lamb-alternating']);
+
+  it('mọi bài khuông đôi trong thư viện đều có pedal (trừ bài theo bản in không pedal) và chọn được tay', () => {
     const grand = LESSONS.filter((l) => l.clef === 'grand');
     expect(grand.length).toBeGreaterThanOrEqual(12);
+    for (const id of PRINTED_WITHOUT_PEDAL) expect(LESSONS.find((l) => l.id === id)?.pedal, id).toBeUndefined();
     for (const l of grand) {
+      if (PRINTED_WITHOUT_PEDAL.has(l.id)) {
+        expect(hasHandChoice(l), l.id).toBe(true);
+        continue;
+      }
       expect(l.pedal?.length, l.id).toBeGreaterThan(0);
       expect(hasHandChoice(l), l.id).toBe(true);
       // Pedal nằm trong bài: chỉ số ô hợp lệ; theo phách thì mỗi khoảng có độ dài và không chồng khoảng trước
@@ -311,9 +346,9 @@ describe('thư viện bài học', () => {
       expect(repertoire).toHaveLength(50);
       const home = lessonManager.byCategory().flatMap((g) => g.lessons);
       expect(home.filter((l) => l.repertoire)).toEqual([]);
-      // 33 bài hát + 3 bản phối Happy Birthday (Cơ bản / Trung cấp / Nâng cao).
-      expect(home.filter((l) => l.category === 'song')).toHaveLength(36);
-      expect(lessonManager.songs()).toHaveLength(86);
+      // 37 bài hát + 3 bản phối Happy Birthday (Cơ bản / Trung cấp / Nâng cao).
+      expect(home.filter((l) => l.category === 'song')).toHaveLength(40);
+      expect(lessonManager.songs()).toHaveLength(90);
     });
 
     it.each(repertoire.map((l) => [l.id, l] as const))('%s: khuông đôi hai tay, có nguồn, chọn được tay, tập được tay trái, pedal đủ dùng', (_id, l) => {
@@ -391,5 +426,31 @@ describe('thư viện bài học', () => {
     expect(lessonManager.next(first.id)).toBe(LESSONS[1]);
     expect(lessonManager.next(LESSONS[LESSONS.length - 1].id)).toBeUndefined();
     expect(lessonManager.byCategory()[0].category).toBe('notes');
+  });
+});
+
+describe('bài chép theo sách PPS — đúng từng nốt bản in', () => {
+  const play = (id: string) =>
+    LESSONS.find((l) => l.id === id)!.notes.map((n) => `${n.rest ? 'R' : n.pitch}/${n.duration}${n.hand ? (n.hand === 'right' ? 'R' : 'L') : ''}`);
+
+  it('"1. Bánh nóng giòn": 8 ô 2/4 toàn nốt đen, ô 2, 4, 8 là Đô + dấu lặng đen (kết bằng dấu lặng)', () => {
+    const q = (s: string) => s.split(' ').map((p) => `${p}/q`);
+    expect(play('song-hot-cross-buns')).toEqual(q('E4 D4 C4 R E4 D4 C4 R C4 C4 D4 D4 E4 D4 C4 R'));
+    expect(LESSONS.find((l) => l.id === 'song-hot-cross-buns')!.timeSignature).toEqual([2, 4]);
+  });
+
+  it('"2. Giai điệu của những giấc mơ": 8 ô 4/4, dấu lặng đen ô 2, 4, 6, kết Đô nốt tròn', () => {
+    const q = (s: string) => s.split(' ').map((p) => `${p}/q`);
+    expect(play('song-melody-of-dreams')).toEqual([
+      ...q('C4 D4 E4 C4'), ...q('D4 E4 F4 R'), ...q('D4 E4 F4 D4'), ...q('E4 F4 G4 R'),
+      ...q('C4 D4 E4 C4'), ...q('D4 E4 F4 R'), ...q('G4 F4 E4 D4'), 'C4/w',
+    ]);
+  });
+
+  it('"3. Chú cừu nhỏ của bạn Mary": ô 1–4 tay phải, ô 5–8 tay trái thấp hơn một quãng tám', () => {
+    expect(play('song-mary-lamb-alternating')).toEqual([
+      'E4/qR', 'D4/qR', 'C4/qR', 'D4/qR', 'E4/qR', 'E4/qR', 'E4/hR', 'D4/qR', 'D4/qR', 'D4/hR', 'E4/qR', 'G4/qR', 'G4/hR',
+      'E3/qL', 'D3/qL', 'C3/qL', 'D3/qL', 'E3/qL', 'E3/qL', 'E3/hL', 'D3/qL', 'D3/qL', 'E3/qL', 'D3/qL', 'C3/wL',
+    ]);
   });
 });

@@ -2,10 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { DEFAULT_FLAPPY_SETTINGS, flappyKey, rankFor, sanitizeFlappySettings, totalStars } from './storage';
 
 describe('Flappy Note storage', () => {
-  it('cài đặt hỏng / bản cũ → mặc định; màn không có giai điệu thì về chế độ ngẫu nhiên', () => {
+  it('cài đặt hỏng / bản cũ → mặc định; giai điệu không hợp lệ thì về giai điệu đầu của màn', () => {
     expect(sanitizeFlappySettings(null)).toEqual(DEFAULT_FLAPPY_SETTINGS);
     expect(sanitizeFlappySettings({ levelId: 'không-có', difficulty: 'siêu khó', showName: 'x' })).toMatchObject({ levelId: DEFAULT_FLAPPY_SETTINGS.levelId, difficulty: 'easy', showName: true });
-    expect(sanitizeFlappySettings({ levelId: 'treble-wide', mode: 'sequence' }).mode).toBe('random');
+    expect(sanitizeFlappySettings({ levelId: 'treble-wide', mode: 'sequence' })).toMatchObject({ mode: 'sequence', melodyId: 'twinkle' });
     expect(sanitizeFlappySettings({ difficulty: 'super-easy' }).difficulty).toBe('super-easy');
     expect(sanitizeFlappySettings({ levelId: 'rh-c-position', mode: 'sequence', melodyId: 'mary' })).toMatchObject({ mode: 'sequence', melodyId: 'mary' });
     expect(sanitizeFlappySettings({ levelId: 'rh-c-position', melodyId: 'không-có' }).melodyId).toBe('five-steps');

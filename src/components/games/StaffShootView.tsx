@@ -36,7 +36,14 @@ export function useStaffSvgs(notes: readonly number[], clef: Clef, nameOf: (midi
 export function useStaffCards<K>(
   cards: readonly { key: K; notation: string; clef: Clef }[],
   keySignature?: KeySignature,
-  { timeSignature = true }: { timeSignature?: boolean } = {},
+  {
+    timeSignature = true,
+    band = { top: STAFF_TOP, height: STAFF_BAND },
+  }: {
+    timeSignature?: boolean;
+    /** Dải dọc giữ lại (mặc định quanh 5 dòng kẻ). Nốt nhiều dòng kẻ phụ (vd tay trái đọc khoá Sol) cần dải cao hơn. */
+    band?: { top: number; height: number };
+  } = {},
 ): Map<K, string> | null {
   const [svgs, setSvgs] = useState<Map<K, string> | null>(null);
   useEffect(() => {
@@ -57,7 +64,7 @@ export function useStaffCards<K>(
           // Cắt dải quanh 5 dòng kẻ (dòng trên y≈70, dưới y≈110) + chỗ cho dòng kẻ phụ — bỏ vùng tên nốt / số ngón.
           const box = svg.getBBox();
           const x = box.width > 0 ? box.x - 6 : 0;
-          svg.setAttribute('viewBox', `${x} ${STAFF_TOP} ${box.width > 0 ? box.width + 12 : r.width} ${STAFF_BAND}`);
+          svg.setAttribute('viewBox', `${x} ${band.top} ${box.width > 0 ? box.width + 12 : r.width} ${band.height}`);
           svg.removeAttribute('width');
           svg.removeAttribute('height');
           svg.removeAttribute('style');

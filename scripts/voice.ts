@@ -47,13 +47,25 @@ const { module: supplement } = await runnerImport<Supplement>(join(root, 'src/co
 type Discovery = typeof import('../src/core/curriculum/content/discovery');
 const { module: discovery } = await runnerImport<Discovery>(join(root, 'src/core/curriculum/content/discovery.ts'), config);
 
-// Giáo trình chính + giáo trình bổ sung "Làm quen từng nốt" + "Khám phá nốt nhạc".
 type Chapter = typeof import('../src/core/musicIntro/chapter');
 const { module: chapter } = await runnerImport<Chapter>(join(root, 'src/core/musicIntro/chapter.ts'), config);
-// Chương 0 "Khám phá âm nhạc và đàn piano": lời giảng tách câu như mọi câu khác.
-const introLines = chapter.introVoiceTexts().flatMap((t) => catalog.splitSentences(t));
+type SoundExplore = typeof import('../src/core/soundExplore/lesson');
+const { module: soundExplore } = await runnerImport<SoundExplore>(join(root, 'src/core/soundExplore/lesson.ts'), config);
+type NoteQuiz = typeof import('../src/core/noteQuiz/voice');
+const { module: noteQuiz } = await runnerImport<NoteQuiz>(join(root, 'src/core/noteQuiz/voice.ts'), config);
 
-const lines = [...new Set([...catalog.voiceLines(content.CURRICULUM), ...catalog.voiceLines(supplement.SUPPLEMENT), ...catalog.voiceLines(discovery.DISCOVERY), ...introLines])];
+// Giáo trình chính + giáo trình bổ sung "Làm quen từng nốt" + "Khám phá nốt nhạc" + bài "Khám phá âm thanh"
+// + trò "Đố bé nốt gì?" + Chương 0 "Khám phá âm nhạc và đàn piano" (tách câu như cue).
+const lines = [
+  ...new Set([
+    ...catalog.voiceLines(content.CURRICULUM),
+    ...catalog.voiceLines(supplement.SUPPLEMENT),
+    ...catalog.voiceLines(discovery.DISCOVERY),
+    ...soundExplore.soundExploreVoiceLines().flatMap(catalog.splitSentences),
+    ...noteQuiz.noteQuizVoiceLines().flatMap(catalog.splitSentences),
+    ...chapter.introVoiceTexts().flatMap((t) => catalog.splitSentences(t)),
+  ]),
+];
 const fileOf = (line: string) => `${createHash('sha1').update(`${VOICE}|${RATE}|${line}`).digest('hex').slice(0, 12)}.mp3`;
 const exists = (f: string) => existsSync(join(audioDir, f)) && statSync(join(audioDir, f)).size >= MIN_BYTES;
 const missing = lines.filter((l) => !exists(fileOf(l)));

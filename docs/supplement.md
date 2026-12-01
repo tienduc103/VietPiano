@@ -51,3 +51,4 @@ Mỗi buổi giới thiệu MỘT nốt. Cả 7 nốt trắng (Đô, Rê, Mi, Fa
 | 2026-11-05 | Câu cho bé ở trang ngón tay của các nốt thế Sol nhắc "Ngón cái chuyển sang bạn Sol" (trước đó không nói, La ngón 2 trùng Rê ngón 2 mà không có lời giải thích). Dữ kiện `finger.kids` trong `SUPPLEMENT_NOTES`, đổi luôn ở "Khám phá nốt nhạc" | La, Si (mọi nốt thế Sol) |
 | 2026-11-08 | Đổi tên nốt "Pha" thành "Fa" cho thống nhất với khoá Fa và giọng đọc. Thêm khối Chương 0 ở đầu màn (docs/music-intro.md), không đổi khuôn bài | cả 7 nốt |
 | 2026-11-09 | Đổi tên trường độ "móc đôi" thành "móc kép" cho thống nhất với Chương 0 | cả 7 nốt |
+| 2026-11-11 | Không đổi khuôn `noteLesson`. Thêm thẻ bài nhập môn "Khám phá âm thanh — Cao độ và Trường độ" ở đầu màn danh sách nốt (module riêng `core/soundExplore`, route `sound-explore`, docs/sound-explore.md) | — |

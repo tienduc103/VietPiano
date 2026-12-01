@@ -27,7 +27,7 @@ export function NoteToolScreen({ tab: initialTab }: { tab?: NoteToolTab }) {
     <div className="h-full overflow-y-auto" data-testid="note-tool">
       <div className="mx-auto max-w-6xl px-4 pt-[calc(0.75rem+env(safe-area-inset-top,0px)+var(--fullscreen-top-gap))] pb-20">
         <header className="flex flex-wrap items-center gap-2 pl-10">
-          <Button variant="ghost" className="px-2" aria-label="Về Nhập môn âm nhạc" onClick={() => navigate({ name: 'music-intro' })} data-testid="note-tool-back">
+          <Button variant="ghost" className="px-2" midiNav="back" aria-label="Về Nhập môn âm nhạc" onClick={() => navigate({ name: 'music-intro' })} data-testid="note-tool-back">
             <Icon name="back" />
           </Button>
           <h1 className="text-2xl font-extrabold">Công cụ Khám phá nốt</h1>

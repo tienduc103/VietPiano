@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { lessonManager } from '../core/lessons/LessonManager';
 import { accompanimentByNote, hasRightHarmony, isAccompanimentMidi, lessonTempo, measureLength, HAND_LABEL, type Lesson } from '../core/lessons/types';
-import { midiToLabel, midiToName, pitchToLabel } from '../core/music/notes';
+import { midiToLabel, midiToName, midiToPitchClass, pitchToLabel } from '../core/music/notes';
 import { computeAccuracy, isPerfect, PracticeEngine, DEFAULT_PRACTICE_CONFIG, type PracticeState } from '../core/practice/PracticeEngine';
 import { DEFAULT_TEMPO_CONFIG, TempoFollower, type TempoState } from '../core/practice/TempoFollower';
 import { TEMPO_PERCENT_MAX, TEMPO_PERCENT_MIN, type PracticeMode } from '../core/settings/DeviceSettings';
@@ -42,6 +42,8 @@ import {
   isOtherHandMidi,
   isUngradedHarmonyMidi,
   melodyStepExtras,
+  leftHandOfSteps,
+  isLeadInAccompanimentMidi,
   practiceTrack,
   PRACTICE_HAND_LABEL,
   resultsOnScore,
@@ -155,14 +157,15 @@ function Practice({ lesson, base }: { lesson: Lesson; base: Lesson }) {
   const hand = track.hand;
 
   const midis = useMemo(() => track.steps.map((s) => s.midis[0]), [track]);
-  const leftHand = useMemo(() => (hand === 'both' ? accompanimentByNote(lesson) : undefined), [lesson, hand]);
+  // Tay trái theo từng bước (bài có dấu lặng tay phải: bước ≠ nốt trên khuông).
+  const leftHand = useMemo(() => (hand === 'both' ? leftHandOfSteps(track, accompanimentByNote(lesson)) : undefined), [lesson, hand, track]);
   const guideSizes = useMemo(() => distinctStepGuides(lesson, track, leftHand), [lesson, track, leftHand]);
   // Chùm nốt tay phải (quãng 3, quãng 6, hợp âm): đàn MIDI / bàn phím ảo chấm đủ cả chùm; micro chỉ chấm nốt giai điệu.
   const rightChords = hasRightHarmony(lesson);
   const engine = useMemo(() => {
     // Tay trái: nốt thấp nhất của hợp âm là nốt chính, các nốt còn lại chấm như phần "tay trái" của bước.
     // Hai tay / tay phải: nốt hoà âm tay phải (+ tay trái khi tập hai tay) là nốt phụ của bước.
-    const extra = hand === 'left' ? track.steps.map((s) => s.midis.slice(1)) : melodyStepExtras(lesson, leftHand, rightChords);
+    const extra = hand === 'left' ? track.steps.map((s) => s.midis.slice(1)) : melodyStepExtras(lesson, track.steps, leftHand, rightChords);
     return new PracticeEngine(midis, { ...DEFAULT_PRACTICE_CONFIG }, extra);
   }, [midis, track, hand, leftHand, lesson, rightChords]);
   const state = useSyncExternalStore(
@@ -299,13 +302,15 @@ function Practice({ lesson, base }: { lesson: Lesson; base: Lesson }) {
   useEffect(() => {
     microphoneInput.resetRecognizer();
     const handle = (e: NoteInputEvent) => {
+      // TẠM THỜI: Nhật ký Biểu diễn ghi lý do bỏ nốt (chỉ khi đang có lượt Biểu diễn; chế độ khác không làm gì).
+      const drop = (reason: string) => perfRef.current.logDropped(e, reason);
       // Đàn MIDI đã nối thì micro cũng nghe chính tiếng đàn đó → bỏ để một phím không thành hai sự kiện.
-      if (e.source === 'microphone' && midiInput.hasDevice()) return;
-      if (listeningRef.current) return;
+      if (e.source === 'microphone' && midiInput.hasDevice()) return drop('mic-while-midi');
+      if (listeningRef.current) return drop('listening');
       // Bài có phần đệm, chỉ chấm tay phải: nốt tay trái đánh kèm không bị tính là sai (tập tay trái: ngược lại).
       if (handRef.current !== 'both') {
-        if (isOtherHandMidi(lesson, handRef.current, e.midi)) return;
-      } else if (!twoHandsRef.current && isAccompanimentMidi(lesson, e.midi)) return;
+        if (isOtherHandMidi(lesson, handRef.current, e.midi)) return drop('other-hand');
+      } else if (!twoHandsRef.current && isAccompanimentMidi(lesson, e.midi)) return drop('accompaniment');
       // Không chấm nốt phụ (micro / Theo nhịp): nốt hoà âm của chùm nốt đang tập (hoặc vừa qua) không tính sai.
       if (!extrasGradedRef.current && handRef.current !== 'left') {
         const steps = trackRef.current.steps;
@@ -314,11 +319,12 @@ function Practice({ lesson, base }: { lesson: Lesson; base: Lesson }) {
           : performModeRef.current
             ? stepIndexAtBeat(steps, Math.max(0, perfRef.current.tracker.getState().beat))
             : engine.getState().index;
-        if ([at, at - 1].some((k) => steps[k] && isUngradedHarmonyMidi(lesson, steps[k].scoreIndex, e.midi))) return;
+        if ([at, at - 1].some((k) => steps[k] && isUngradedHarmonyMidi(lesson, steps[k].scoreIndex, e.midi))) return drop('harmony');
       }
       if (performModeRef.current) return perfRef.current.handleNoteOn(e);
       if (tempoModeRef.current) return void follower.handleOnset(e.source === 'microphone' ? e.time - MIC_LATENCY_MS : e.time);
       const before = engine.getState();
+      if (twoHandsRef.current && isLeadInAccompanimentMidi(lesson, before, e.midi)) return drop('lead-in');
       engine.handleNote(e.midi, e.time);
       tallyRef.current.record(before, engine.getState(), e.midi);
     };
@@ -507,6 +513,11 @@ function Practice({ lesson, base }: { lesson: Lesson; base: Lesson }) {
   const keyboardAutoHidden = keyboardMode === 'auto' && playingNow && !listen.playing && !keyboardInput;
   const keyboardExpected = leftChord || (!performMode && state.melodyDone && !listen.playing) ? null : expected;
   const stepFinger = hand === 'left' ? currentStep?.fingers[0] : expectedFinger;
+  // Tắt "Tên nốt": phím cần đánh không ghi tên nữa; phím Đô vẫn ghi để định hướng bàn phím.
+  const keyboardLabelFor = useMemo(
+    () => (settings.showNoteNames ? undefined : (m: number) => (midiToPitchClass(m) === 0 ? midiToLabel(m, settings.labelStyle) : '')),
+    [settings.showNoteNames, settings.labelStyle],
+  );
   const rawResults = tempoMode ? tempo.results : state.results;
   const scoreSize = track.staff === 'melody' ? lesson.notes.length : (lesson.accompaniment?.length ?? 0);
   const scoreResults = useMemo(
@@ -565,10 +576,10 @@ function Practice({ lesson, base }: { lesson: Lesson; base: Lesson }) {
         <div className="min-w-0 flex-1">
           <h1 className={`truncate text-xl font-bold ${lesson.titleColor ?? ''}`}>{lesson.title}</h1>
           <div className="mt-1 flex items-center gap-3">
-            <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-violet-100 dark:bg-slate-700">
-              <div className="h-full rounded-full bg-gradient-to-r from-violet-500 via-fuchsia-500 to-orange-400 transition-[width] duration-300" style={{ width: `${(done / progressTotal) * 100}%` }} />
+            <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-200/90 shadow-inner dark:bg-slate-800">
+              <div className="h-full rounded-full bg-gradient-to-r from-indigo-500 via-violet-500 to-fuchsia-500 transition-[width] duration-300" style={{ width: `${(done / progressTotal) * 100}%` }} />
             </div>
-            <span className="text-sm text-slate-500 tabular-nums dark:text-slate-400" data-testid="progress-text">
+            <span className="text-sm font-medium text-slate-500 tabular-nums dark:text-slate-400" data-testid="progress-text">
               {done}/{progressTotal}
             </span>
           </div>
@@ -656,7 +667,7 @@ function Practice({ lesson, base }: { lesson: Lesson; base: Lesson }) {
       )}
 
       {/* ── Giữa: khuông nhạc ── */}
-      <main className="relative mx-3 min-h-0 flex-1 rounded-2xl bg-white shadow-md shadow-violet-200/60 ring-1 ring-violet-100 dark:bg-slate-900 dark:shadow-none dark:ring-violet-900">
+      <main className="relative mx-3 min-h-0 flex-1 rounded-2xl bg-white shadow-sm shadow-slate-900/5 ring-1 ring-slate-200/90 dark:bg-slate-900 dark:shadow-none dark:ring-slate-800">
         <ScoreView
           lesson={lesson}
           index={scoreIndex}
@@ -692,14 +703,14 @@ function Practice({ lesson, base }: { lesson: Lesson; base: Lesson }) {
         {hasPedal &&
           (midiConnected ? (
             <span
-              className={`min-w-23 rounded-full px-3 py-1 text-center text-sm font-semibold whitespace-nowrap ${pedalState.down ? 'bg-fuchsia-500 text-white' : 'bg-violet-100 text-violet-700 dark:bg-slate-700 dark:text-slate-300'}`}
+              className={`min-w-23 rounded-full px-3 py-1 text-center text-sm font-semibold whitespace-nowrap ring-1 ${pedalState.down ? 'bg-indigo-600 text-white ring-indigo-500' : 'bg-slate-100 text-slate-700 ring-slate-200/80 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700'}`}
               title='Đạp và nhả theo ký hiệu "Ped." dưới khuông; đạp ngay sau khi đánh nốt đầu ô là đúng kỹ thuật'
               data-testid="pedal-state"
             >
               Pedal: {pedalState.down ? 'đạp' : 'nhả'}
             </span>
           ) : (
-            <span className="rounded-full bg-amber-50 px-3 py-1 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200" title="Chỉ đàn MIDI gửi được pedal" data-testid="pedal-unmeasured">
+            <span className="rounded-full bg-amber-50 px-3 py-1 text-sm text-amber-800 ring-1 ring-amber-200/80 dark:bg-amber-950/70 dark:text-amber-200 dark:ring-amber-800/60" title="Chỉ đàn MIDI gửi được pedal" data-testid="pedal-unmeasured">
               Pedal: không đo
             </span>
           ))}
@@ -731,6 +742,8 @@ function Practice({ lesson, base }: { lesson: Lesson; base: Lesson }) {
             showFeedback={showFeedback && !listen.playing}
             listening={listen.playing}
             labelStyle={settings.labelStyle}
+            showNames={settings.showNoteNames}
+            showFingers={settings.showFingers}
           />
         )}
         <div className="ml-auto flex gap-2">
@@ -770,19 +783,20 @@ function Practice({ lesson, base }: { lesson: Lesson; base: Lesson }) {
             from={range.from}
             to={range.to}
             expected={keyboardExpected}
-            expectedFinger={stepFinger}
+            expectedFinger={settings.showFingers ? stepFinger : undefined}
             expectedExtra={extraKeys}
             highlighted={tempoMode && !leftChord ? undefined : leftKeys}
-            fingers={leftChordFingers}
+            fingers={settings.showFingers ? leftChordFingers : undefined}
             detected={micLive?.midi ?? null}
             flash={flash}
             labelStyle={settings.labelStyle}
+            labelFor={keyboardLabelFor}
             keyHints={keyHints}
             onPress={(m) => virtualInput.press(m)}
           />
         </footer>
       )}
-      <AppVersion className="shrink-0 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] leading-none" />
+      <AppVersion withUpdate={false} className="shrink-0 pt-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] leading-none" />
 
       {tempoMode && tempo.status === 'finished' && (
         <TempoFinishDialog
@@ -868,6 +882,8 @@ function StatusPanel({
   showFeedback,
   listening,
   labelStyle,
+  showNames,
+  showFingers,
 }: {
   state: PracticeState;
   /** Khối "Cần đánh" của bước hiện tại (hết bài → không có). */
@@ -882,18 +898,21 @@ function StatusPanel({
   /** Đang nghe mẫu: con trỏ chạy theo tiếng đàn, chưa chấm. */
   listening?: boolean;
   labelStyle: 'letter' | 'solfege';
+  /** Khối "Cần đánh" theo công tắc Tên nốt / Số ngón tay của khuông nhạc (bản chừa chỗ cũng vậy: phần ẩn không giữ chỗ). */
+  showNames: boolean;
+  showFingers: boolean;
 }) {
-  let tone = 'bg-sky-100 text-sky-800 dark:bg-sky-950 dark:text-sky-200';
+  let tone = 'bg-sky-50 text-sky-900 ring-1 ring-sky-200/80 dark:bg-sky-950/80 dark:text-sky-200 dark:ring-sky-800/60';
   let title = listening ? 'Đang nghe mẫu' : 'Đang chờ';
   let detail = '';
   if (state.status === 'finished') {
-    tone = 'bg-gradient-to-r from-violet-500 to-fuchsia-500 text-white';
+    tone = 'bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-600 text-white shadow-sm';
     title = 'Hoàn thành!';
   } else if (showFeedback && state.status === 'correct') {
-    tone = 'bg-emerald-500 text-white shadow-md shadow-emerald-500/40';
+    tone = 'bg-emerald-500 text-white shadow-md shadow-emerald-500/30';
     title = 'Đúng!';
   } else if (showFeedback && state.status === 'wrong') {
-    tone = 'bg-rose-500 text-white shadow-md shadow-rose-500/40';
+    tone = 'bg-rose-500 text-white shadow-md shadow-rose-500/30';
     title = 'Sai';
     detail = state.lastPlayedMidi !== null ? `bạn đánh ${midiToLabel(state.lastPlayedMidi, labelStyle)}` : '';
   }
@@ -913,10 +932,10 @@ function StatusPanel({
       <div className="grid items-center justify-items-center [&>*]:[grid-area:1/1]">
         {guideSizes.map((g, i) => (
           <div key={i} className="invisible" aria-hidden>
-            <ExpectedGuide guide={g} state={EMPTY_GUIDE_STATE} labelStyle={labelStyle} sizer />
+            <ExpectedGuide guide={g} state={EMPTY_GUIDE_STATE} labelStyle={labelStyle} showNames={showNames} showFingers={showFingers} sizer />
           </div>
         ))}
-        {guide && <ExpectedGuide guide={guide} state={state} twoHands={twoHands} chordGraded={chordGraded} labelStyle={labelStyle} />}
+        {guide && <ExpectedGuide guide={guide} state={state} twoHands={twoHands} chordGraded={chordGraded} labelStyle={labelStyle} showNames={showNames} showFingers={showFingers} />}
       </div>
     </div>
   );
@@ -931,6 +950,8 @@ function ExpectedGuide({
   twoHands,
   chordGraded,
   labelStyle,
+  showNames,
+  showFingers,
   sizer = false,
 }: {
   guide: StepGuide;
@@ -938,6 +959,8 @@ function ExpectedGuide({
   twoHands?: boolean;
   chordGraded?: boolean;
   labelStyle: 'letter' | 'solfege';
+  showNames: boolean;
+  showFingers: boolean;
   sizer?: boolean;
 }) {
   const { midi, pitch, finger, hand, left, chord } = guide;
@@ -953,25 +976,31 @@ function ExpectedGuide({
         melodyDone={state.melodyDone}
         grading={!!twoHands}
         labelStyle={labelStyle}
+        showNames={showNames}
+        showFingers={showFingers}
         sizer={sizer}
       />
     );
   }
   if (chord) {
+    const chordFingersShown = showFingers && chord.fingers.every(Boolean);
+    if (!showNames && !chordFingersShown) return null;
     return (
       <div className="text-center">
         <div className="text-xs font-medium tracking-wide text-slate-500 uppercase dark:text-slate-400">Cần đánh · tay trái</div>
-        <div className="flex gap-1.5 text-3xl font-bold" data-testid={testId('expected-note')}>
-          {chord.pitches.map((p, i) => {
-            const pressed = chordGraded && (i === 0 ? state.melodyDone : !state.pendingLeft.includes(chord.midis[i]));
-            return (
-              <span key={i} className={pressed ? 'text-emerald-600 line-through decoration-2 dark:text-emerald-400' : 'text-fuchsia-600 dark:text-fuchsia-300'}>
-                {pitchToLabel(p, labelStyle)}
-              </span>
-            );
-          })}
-        </div>
-        {chord.fingers.every(Boolean) && (
+        {showNames && (
+          <div className="flex gap-1.5 text-3xl font-bold" data-testid={testId('expected-note')}>
+            {chord.pitches.map((p, i) => {
+              const pressed = chordGraded && (i === 0 ? state.melodyDone : !state.pendingLeft.includes(chord.midis[i]));
+              return (
+                <span key={i} className={pressed ? 'text-emerald-600 line-through decoration-2 dark:text-emerald-400' : 'text-fuchsia-600 dark:text-fuchsia-300'}>
+                  {pitchToLabel(p, labelStyle)}
+                </span>
+              );
+            })}
+          </div>
+        )}
+        {chordFingersShown && (
           <div className="text-lg font-bold text-orange-500 dark:text-orange-300" data-testid={testId('expected-finger')}>
             ngón {chord.fingers.join('·')}
           </div>
@@ -984,25 +1013,27 @@ function ExpectedGuide({
   const chordFingers = [...harmony.map((h) => h.finger), finger];
   return (
     <div className="flex items-center gap-3">
-      <div className="text-center">
-        <div className="text-xs font-medium tracking-wide text-slate-500 uppercase dark:text-slate-400">Cần đánh</div>
-        {harmony.length === 0 ? (
-          <div className="text-4xl font-bold text-fuchsia-600 dark:text-fuchsia-300" data-testid={testId('expected-note')}>
-            {pitch ? pitchToLabel(pitch, labelStyle) : midiToLabel(midi, labelStyle)}
-          </div>
-        ) : (
-          <div className="flex gap-1.5 text-3xl font-bold" data-testid={testId('expected-note')}>
-            {[...harmony.map((h) => ({ p: h.pitch, done: !!twoHands && !state.pendingLeft.includes(h.midi) })), { p: pitch ?? midiToName(midi), done: !!twoHands && state.melodyDone }].map(
-              (x, i) => (
-                <span key={i} className={x.done ? 'text-emerald-600 line-through decoration-2 dark:text-emerald-400' : 'text-fuchsia-600 dark:text-fuchsia-300'}>
-                  {pitchToLabel(x.p, labelStyle)}
-                </span>
-              ),
-            )}
-          </div>
-        )}
-      </div>
-      {hand && (
+      {showNames && (
+        <div className="text-center">
+          <div className="text-xs font-medium tracking-wide text-slate-500 uppercase dark:text-slate-400">Cần đánh</div>
+          {harmony.length === 0 ? (
+            <div className="text-4xl font-bold text-fuchsia-600 dark:text-fuchsia-300" data-testid={testId('expected-note')}>
+              {pitch ? pitchToLabel(pitch, labelStyle) : midiToLabel(midi, labelStyle)}
+            </div>
+          ) : (
+            <div className="flex gap-1.5 text-3xl font-bold" data-testid={testId('expected-note')}>
+              {[...harmony.map((h) => ({ p: h.pitch, done: !!twoHands && !state.pendingLeft.includes(h.midi) })), { p: pitch ?? midiToName(midi), done: !!twoHands && state.melodyDone }].map(
+                (x, i) => (
+                  <span key={i} className={x.done ? 'text-emerald-600 line-through decoration-2 dark:text-emerald-400' : 'text-fuchsia-600 dark:text-fuchsia-300'}>
+                    {pitchToLabel(x.p, labelStyle)}
+                  </span>
+                ),
+              )}
+            </div>
+          )}
+        </div>
+      )}
+      {showFingers && hand && (
         <div className="text-center">
           <div className="text-xs font-medium tracking-wide text-slate-500 uppercase dark:text-slate-400" data-testid={testId('expected-hand')}>
             {HAND_LABEL[hand]}
@@ -1110,7 +1141,7 @@ const HANDS: PracticeHand[] = ['both', 'right', 'left'];
 /** Chọn tay tập: hai tay / chỉ tay phải / chỉ tay trái. */
 function HandPicker({ value, onChange }: { value: PracticeHand; onChange: (h: PracticeHand) => void }) {
   return (
-    <div className="inline-flex shrink-0 rounded-xl bg-violet-100 p-1 dark:bg-slate-700" role="radiogroup" aria-label="Tay tập">
+    <div className="inline-flex shrink-0 rounded-xl bg-slate-200/80 p-1 ring-1 ring-slate-200/60 dark:bg-slate-800 dark:ring-slate-700/80" role="radiogroup" aria-label="Tay tập">
       {HANDS.map((h) => (
         <button
           key={h}
@@ -1119,8 +1150,8 @@ function HandPicker({ value, onChange }: { value: PracticeHand; onChange: (h: Pr
           aria-checked={value === h}
           data-testid={`hand-${h}`}
           onClick={() => onChange(h)}
-          className={`min-h-12 rounded-lg px-3 text-sm font-semibold whitespace-nowrap transition-colors ${
-            value === h ? 'bg-white text-fuchsia-700 shadow dark:bg-slate-900 dark:text-fuchsia-300' : 'text-violet-700 dark:text-slate-300'
+          className={`min-h-12 cursor-pointer rounded-lg px-3 text-sm font-semibold whitespace-nowrap transition-all duration-150 ${
+            value === h ? 'bg-white text-indigo-700 shadow-xs ring-1 ring-slate-900/5 dark:bg-slate-900 dark:text-indigo-300 dark:ring-white/10' : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
           }`}
         >
           {PRACTICE_HAND_LABEL[h]}
@@ -1139,7 +1170,7 @@ const MODES: { value: PracticeMode; label: string; icon: IconName; hint: string 
 
 function ModePicker({ value, onChange }: { value: PracticeMode; onChange: (m: PracticeMode) => void }) {
   return (
-    <div className="inline-flex shrink-0 rounded-xl bg-violet-100 p-1 dark:bg-slate-700" role="radiogroup" aria-label="Chế độ luyện tập">
+    <div className="inline-flex shrink-0 rounded-xl bg-slate-200/80 p-1 ring-1 ring-slate-200/60 dark:bg-slate-800 dark:ring-slate-700/80" role="radiogroup" aria-label="Chế độ luyện tập">
       {MODES.map((m) => (
         <button
           key={m.value}
@@ -1150,8 +1181,8 @@ function ModePicker({ value, onChange }: { value: PracticeMode; onChange: (m: Pr
           title={m.hint}
           data-testid={`mode-${m.value}`}
           onClick={() => onChange(m.value)}
-          className={`flex min-h-12 min-w-12 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-semibold transition-colors ${
-            value === m.value ? 'bg-white text-fuchsia-700 shadow dark:bg-slate-900 dark:text-fuchsia-300' : 'text-violet-700 dark:text-slate-300'
+          className={`flex min-h-12 min-w-12 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-semibold transition-all duration-150 ${
+            value === m.value ? 'bg-white text-indigo-700 shadow-xs ring-1 ring-slate-900/5 dark:bg-slate-900 dark:text-indigo-300 dark:ring-white/10' : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white'
           }`}
         >
           <Icon name={m.icon} className="h-5 w-5" />
@@ -1411,8 +1442,8 @@ function PedalStat({ score, reason = 'cần đàn MIDI' }: { score?: number | nu
 
 function Stat({ label, value, testId }: { label: string; value: string; testId?: string }) {
   return (
-    <div className="rounded-xl bg-violet-50 px-4 py-3 ring-1 ring-violet-100 dark:bg-slate-700/60 dark:ring-violet-900" data-testid={testId}>
-      <dt className="text-xs text-slate-500 dark:text-slate-400">{label}</dt>
+    <div className="rounded-xl bg-slate-50 px-4 py-3 ring-1 ring-slate-200/80 dark:bg-slate-700/60 dark:ring-slate-700" data-testid={testId}>
+      <dt className="text-xs font-medium text-slate-500 dark:text-slate-400">{label}</dt>
       <dd className="text-xl font-bold tabular-nums">{value}</dd>
     </div>
   );

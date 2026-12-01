@@ -20,8 +20,8 @@ test('bấm chữ "Bài hát" mở trang Thư viện bài hát; lọc, tìm, qua
   await page.getByTestId('open-song-library').click();
   await expect(page.getByRole('heading', { name: 'Thư viện bài hát' })).toBeVisible();
   await expect(page.locator('[data-testid^="lesson-rep-"]')).toHaveCount(50);
-  // 33 bài hát + 3 bản phối Happy Birthday (Cơ bản / Trung cấp / Nâng cao).
-  await expect(page.locator('[data-testid^="lesson-song-"]')).toHaveCount(36);
+  // 37 bài hát + 3 bản phối Happy Birthday (Cơ bản / Trung cấp / Nâng cao).
+  await expect(page.locator('[data-testid^="lesson-song-"]')).toHaveCount(40);
 
   await page.getByTestId('song-filter-single').click();
   await expect(page.locator('[data-testid^="lesson-rep-"]')).toHaveCount(0);
@@ -107,4 +107,18 @@ test('đàn MIDI: chấm pedal ở Chờ nốt, tập tay phải; thay pedal đ�
     }
   }
   await expect(page.getByTestId('pedal-score')).toContainText('100%');
+});
+
+test('Bánh nóng giòn đúng bản in (dấu lặng ô 2, 4 và cuối bài): Chờ nốt bỏ qua dấu lặng, đánh đủ 13 nốt là xong 100%', async ({ page }) => {
+  await page.goto('/?screen=library');
+  await page.getByTestId('lesson-song-hot-cross-buns').click();
+  await expect(page.locator('[data-testid="score"] svg .score-note').first()).toBeVisible();
+  await expect(page.getByTestId('progress-text')).toHaveText('0/13');
+  // E4 D4 | C4 – | E4 D4 | C4 – | C4 C4 | D4 D4 | E4 D4 | C4 –  (a = C4, s = D4, d = E4)
+  for (const key of 'dsadsaaassdsa') {
+    await page.keyboard.press(key);
+    await page.waitForTimeout(140); // > minAdvanceIntervalMs
+  }
+  await expect(page.getByRole('dialog', { name: 'Kết quả' })).toBeVisible();
+  await expect(page.getByRole('dialog')).toContainText('100%');
 });

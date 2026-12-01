@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { MIC_GUARD_MS, PENDING_MAX_AGE_MS, VoiceTeacher } from './VoiceTeacher';
+import { cueRate, MIC_GUARD_MS, PENDING_MAX_AGE_MS, VoiceTeacher } from './VoiceTeacher';
 import type { SpeechHandle, Speaker, VoiceCue } from './types';
 
 /** Nguồn phát giả: ghi lại câu đã đọc, câu kết thúc khi gọi `finish()`. */
@@ -49,6 +49,22 @@ describe('VoiceTeacher', () => {
     t.say(cue('lesson_start', 'Chào bé! (C4)', { voiceText: 'Chào bé! Đô' }));
     expect(f.spoken).toEqual(['Chào bé! Đô']);
     expect(t.getState()).toMatchObject({ caption: 'Chào bé! (C4)', speaking: true });
+  });
+
+  it('rateScale của câu nhân tốc độ chung, giữ trong 0.5–2', () => {
+    expect(cueRate(0.85, {})).toBe(0.85);
+    expect(cueRate(0.85, { rateScale: 1.2 })).toBe(1.02);
+    expect(cueRate(1.3, { rateScale: 1.8 })).toBe(2);
+    expect(cueRate(0.5, { rateScale: 0.5 })).toBe(0.5);
+    expect(cueRate(1, { rateScale: Number.NaN })).toBe(1);
+    const rates: number[] = [];
+    const t = new VoiceTeacher(
+      { speaker: { unlock() {}, speak: (_c, r) => (rates.push(r), { done: new Promise<void>(() => {}), cancel() {} }) }, now: () => now },
+      { enabled: true, rate: 1 },
+    );
+    t.say(cue('lesson_start', 'A', { rateScale: 1.4 }));
+    t.say(cue('lesson_complete', 'B'));
+    expect(rates).toEqual([1.4, 1]);
   });
 
   it('không đọc chồng: câu ưu tiên thấp hơn chờ câu đang đọc xong', async () => {

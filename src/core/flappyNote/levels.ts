@@ -71,6 +71,7 @@ export const FLAPPY_LEVELS: readonly FlappyLevel[] = [
       { id: 'five-steps', label: 'Lên xuống năm ngón', notation: 'C4 D4 E4 F4 | G4/h F4 E4 | D4/w', source: SELF },
       { id: 'ode-to-joy', label: 'Ode to Joy', notation: 'E4 E4 F4 G4 | G4 F4 E4 D4 | C4 C4 D4 E4 | E4/qd D4/8 D4/h', source: 'L. v. Beethoven (1824) — phạm vi công cộng' },
       { id: 'mary', label: 'Mary Had a Little Lamb', notation: 'E4 D4 C4 D4 | E4 E4 E4/h | D4 D4 D4/h | E4 G4 G4/h', source: 'Dân ca Mỹ — phạm vi công cộng' },
+      { id: 'hot-cross-buns', label: 'Hot Cross Buns', notation: 'E4 D4 C4/h | E4 D4 C4/h | C4/8 C4/8 C4/8 C4/8 D4/8 D4/8 D4/8 D4/8 | E4 D4 C4/h', source: 'Dân ca Anh — phạm vi công cộng' },
     ],
   },
   {
@@ -102,7 +103,26 @@ export const FLAPPY_LEVELS: readonly FlappyLevel[] = [
     label: 'Khuông Sol rộng',
     description: 'Đô4 → La5, phím trắng, tự chọn ngón',
     notes: split('C4 D4 E4 F4 G4 A4 B4 C5 D5 E5 F5 G5 A5').map((pitch) => ({ midi: requireMidi(pitch), pitch, hand: 'right' as const, clef: 'treble' as const })),
-    melodies: [],
+    melodies: [
+      {
+        id: 'twinkle',
+        label: 'Twinkle Twinkle Little Star',
+        // Như bài Thư viện `song-twinkle` (4/4).
+        notation:
+          'C4 C4 G4 G4 | A4 A4 G4/h | F4 F4 E4 E4 | D4 D4 C4/h | G4 G4 F4 F4 | E4 E4 D4/h | ' +
+          'G4 G4 F4 F4 | E4 E4 D4/h | C4 C4 G4 G4 | A4 A4 G4/h | F4 F4 E4 E4 | D4 D4 C4/h',
+        source: 'Dân ca Pháp thế kỷ 18 — phạm vi công cộng',
+      },
+      {
+        id: 'abc-song',
+        label: 'A B C Song',
+        // Cùng giai điệu bài Thư viện `song-abc-song` (2/4), gộp 2 ô thành 1 ô 4/4 cho Flappy Note.
+        notation:
+          'C4 C4 G4 G4 | A4 A4 G4/h | F4 F4 E4 E4 | D4 D4 C4/h | G4 G4 F4 F4 | E4 E4 D4/h | ' +
+          'G4 G4 F4 F4 | E4 E4 D4/h | C4 C4 G4 G4 | A4 A4 G4/h | F4 F4 E4 E4 | D4 D4 C4/h',
+        source: 'Giai điệu "Ah! vous dirai-je, maman" (Pháp, thế kỷ 18) — phạm vi công cộng',
+      },
+    ],
   },
 ];
 
