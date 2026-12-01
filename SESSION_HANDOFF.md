@@ -5,6 +5,13 @@ RULESET: VADS 1.1 @ vads-v1.1 (7d6d2cb23d3b) + UIUX: chưa khai báo + QA: chưa
 
 Phiên mới: đọc file này + `CLAUDE.md` + `docs/architecture.md` là đủ để tiếp tục, không cần lịch sử trò chuyện.
 
+## 0. Quyết định D-30 (01/12/2026, đã duyệt → Implemented → Verified)
+
+- Release + push: `v2.46.261201.114221` (commit `0cef1b8`, có tag), deploy GitHub Pages run 46577662300 **thành công**.
+- Gỡ worktree + nhánh `redesign_ui_ux_professional` (đã nằm trong main; `git worktree remove` + `git branch -d`, không --force).
+- `feature/music-intro`: GIỮ, gộp lại ở một phiên riêng (rebase lên main, giải 7 xung đột, `npm run voice`). Chưa làm.
+- Các mục bảng 1 / 4 dưới đây là trạng thái TRƯỚC D-30 (main nay đã khớp origin/main).
+
 ## 1. Trạng thái tổng thể
 
 - Nhánh làm việc: `main`, cây làm việc sạch sau consolidation. `origin/main` = `f7587fe` (v2.45, đã deploy).
