@@ -5,6 +5,14 @@ RULESET: VADS 1.1 @ vads-v1.1 (7d6d2cb23d3b) + UIUX: chưa khai báo + QA: chưa
 
 Phiên mới: đọc file này + `CLAUDE.md` + `docs/architecture.md` là đủ để tiếp tục, không cần lịch sử trò chuyện.
 
+## 00. Gộp feature/music-intro (01/12/2026, Implemented → Verified trên máy, CHƯA push)
+
+- Gộp main vào nhánh (`e73d551`), giải 8 xung đột bằng cách giữ cả hai bên, rồi fast-forward `main`.
+- Kiểm chứng: typecheck, 2525 unit test, build, `npm run voice` 1965/1965 câu (không tạo file mới), e2e toàn bộ 206 đạt / 2 skip.
+- `main` đi trước `origin/main` 3 commit (+ commit ghi chú này). Push = deploy → chờ duyệt (+ `npm run release`).
+- Worktree `D:/Projects/VietPiano-intro` + nhánh `feature/music-intro` đã nằm trọn trong main → gỡ được khi được duyệt.
+- Chưa thử iPad / đàn MIDI thật (checklist docs/music-intro.md). Chương 0 chưa có ô trong hàng "Nhập môn" của trang chủ (chỉ vào từ màn Làm quen từng nốt).
+
 ## 0. Quyết định D-30 (01/12/2026, đã duyệt → Implemented → Verified)
 
 - Release + push: `v2.46.261201.114221` (commit `0cef1b8`, có tag), deploy GitHub Pages run 46577662300 **thành công**.
