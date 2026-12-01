@@ -876,7 +876,7 @@ test('hàng nút đầu trang chủ nằm trên một dòng ở iPad ngang', asy
   }
 });
 
-test('trang chủ: thẻ Hôm nay có bài kỹ thuật, hàng Nhập môn 4 bước mở thẳng từng màn; trẻ em giữ lối vào Kỹ thuật / Coach', async ({ page }) => {
+test('trang chủ: thẻ Hôm nay có bài kỹ thuật, hàng Nhập môn 5 bước mở thẳng từng màn; trẻ em giữ lối vào Kỹ thuật / Coach', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByTestId('home-stats')).toBeVisible();
   await page.getByTestId('today-technique').click();
@@ -884,6 +884,7 @@ test('trang chủ: thẻ Hôm nay có bài kỹ thuật, hàng Nhập môn 4 bư
   await page.getByRole('button', { name: 'Về trang chủ' }).click();
   for (const [button, screen] of [
     ['open-sound-explore', 'sound-explore'],
+    ['open-music-intro', 'music-intro'],
     ['open-note-quiz', 'note-quiz'],
     ['open-technique', 'technique-screen'],
   ] as const) {

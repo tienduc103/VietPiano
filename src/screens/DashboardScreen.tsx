@@ -24,9 +24,10 @@ const UI_MODE_LABEL: Record<UiModeSetting, string> = { auto: 'Tự động', kid
 /** Nút giao diện xoay vòng Tự động → Trẻ em → Người lớn → Tự động. */
 const UI_MODE_NEXT: Record<UiModeSetting, UiModeSetting> = { auto: 'kids', kids: 'adult', adult: 'auto' };
 
-/** Lộ trình nhập môn cho bé, theo thứ tự: âm thanh cao/thấp/dài/ngắn → từng nốt → trộn nốt → đố hình nốt. */
+/** Lộ trình nhập môn cho bé, theo thứ tự: âm thanh cao/thấp/dài/ngắn → Chương 0 (khuông, phím đàn) → từng nốt → trộn nốt → đố hình nốt. */
 const INTRO_STEPS: { route: Route; icon: string; label: string; testId: string }[] = [
   { route: { name: 'sound-explore' }, icon: '🚀', label: 'Âm thanh', testId: 'open-sound-explore' },
+  { route: { name: 'music-intro' }, icon: '🎼', label: 'Chương 0', testId: 'open-music-intro' },
   { route: { name: 'supplement' }, icon: '🎵', label: 'Làm quen nốt', testId: 'open-supplement' },
   { route: { name: 'note-discovery' }, icon: '🎹', label: 'Khám phá nốt', testId: 'open-note-discovery' },
   { route: { name: 'note-quiz' }, icon: '❓', label: 'Đố bé nốt gì?', testId: 'open-note-quiz' },
@@ -81,7 +82,7 @@ export function DashboardScreen({ focus }: { focus?: 'library' }) {
     <Tile className="from-orange-500 to-rose-400" icon="🎮" title="Trò chơi" hint="Săn nốt, Flappy, Bóng bay, F1…" onClick={() => navigate({ name: 'games' })} testId="open-games" kids={kids} />
   );
 
-  /** Nhập môn: một hàng gồm 4 bước theo thứ tự — mỗi bước mở thẳng màn của nó (không thêm màn trung gian). */
+  /** Nhập môn: một hàng gồm 5 bước theo thứ tự — mỗi bước mở thẳng màn của nó (không thêm màn trung gian). */
   const introRow = (
     <section
       className={`flex flex-wrap items-center gap-3 rounded-3xl bg-gradient-to-br from-emerald-500 to-green-500 p-4 text-white shadow-md lg:flex-nowrap ${kids ? 'mb-3' : 'mt-3'}`}
@@ -96,7 +97,7 @@ export function DashboardScreen({ focus }: { focus?: 'library' }) {
           <div className="text-sm opacity-90">{kids ? 'Đi lần lượt nhé!' : 'Cho bé 4–6 tuổi, theo thứ tự'}</div>
         </div>
       </div>
-      <div className="grid min-w-0 flex-1 basis-full grid-cols-2 gap-2 sm:grid-cols-4 lg:basis-auto">
+      <div className="grid min-w-0 flex-1 basis-full grid-cols-2 gap-2 sm:grid-cols-5 lg:basis-auto">
         {INTRO_STEPS.map((s, i) => (
           <button
             key={s.testId}

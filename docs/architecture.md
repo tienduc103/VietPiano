@@ -339,7 +339,7 @@ src/components/      ScoreView, PianoKeyboard, MicPanel, ui
 src/screens/         Dashboard (trang chủ, từ trên xuống: đầu trang gọn logo · giao diện · ⛶ · ⚙ → hồ sơ + lối tắt → thẻ "Hôm nay"
                      (buổi giáo trình tiếp theo + bài kỹ thuật đầu tiên của Smart Practice theo luật, nạp động, bấm → `technique` tab Hôm nay;
                      người lớn có 3 ô số liệu, trẻ em có "Đố bé nốt gì?") → lưới mục (Giáo trình · Thư viện · Trò chơi · Kỹ thuật · AI Coach;
-                     trẻ em: 3 ô to, Kỹ thuật + Coach thành hàng nút nhỏ) → hàng "Nhập môn" 4 bước theo thứ tự (Khám phá âm thanh →
+                     trẻ em: 3 ô to, Kỹ thuật + Coach thành hàng nút nhỏ) → hàng "Nhập môn" 5 bước theo thứ tự (Khám phá âm thanh → Chương 0 →
                      Làm quen nốt → Khám phá nốt → Đố bé nốt gì?, mở thẳng từng màn) → thành tích → Thư viện bài `components/LessonLibrary`),
                      Curriculum, Supplement (giáo trình bổ sung), NoteDiscovery (danh sách buổi "Khám phá nốt nhạc"), LessonPlayer, Practice, Games, Coach (AI Piano Coach, tải lazy), Settings. Route `library` = trang chủ cuộn tới thư viện;
                      `?screen=library` / `?screen=song-library` / `?screen=curriculum` / `?screen=games` mở thẳng (e2e dùng)
