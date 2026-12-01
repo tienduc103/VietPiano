@@ -10,6 +10,12 @@ Phiên mới: đọc file này + `CLAUDE.md` + `docs/architecture.md` là đủ 
 - Chủ dự án xác nhận có quyền đăng bản chép “Long, long Ago” từ PPS Music, trang 15, và duyệt phát hành bài trên GitHub Pages.
 - Bản phát hành đưa bài vào thư viện chung, hỗ trợ dấu nối ở nốt Đô cuối và lấy gốc từ `origin/main`. Phạm vi duyệt là bài này và phần mã cần để luyện, phát và xuất đúng bản chép.
 
+## 0000. Quyết định D-32 (01/12/2026)
+
+- `aidm/task-28` → ĐÃ GỘP vào main (`2fd8ce1`): `docs/MILESTONES.md` kèm ghi chú "ảnh chụp 05/11, chưa cập nhật". Worktree của AI Dev Manager giữ nguyên.
+- 2 worktree Gemini `them_khuong_*`: người dùng chọn GIỮ NGUYÊN (Deferred). Đã bị main thay thế; bài "March of Camels" nghi còn bản quyền — không gộp.
+- v2.48 đã phát hành (ô Chương 0 ở hàng Nhập môn trang chủ). Commit gộp MILESTONES chưa push (chỉ tài liệu).
+
 ## 000. Quyết định D-31 (01/12/2026, Verified)
 
 - Phát hành `v2.47.261201.162354` (`d7304af`, có tag) = v2.46 + Chương 0 / Công cụ Khám phá nốt; deploy GitHub Pages run 46616061800 thành công.
