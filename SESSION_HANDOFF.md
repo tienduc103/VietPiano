@@ -5,6 +5,12 @@ RULESET: VADS 1.1 @ vads-v1.1 (7d6d2cb23d3b) + UIUX: chưa khai báo + QA: chưa
 
 Phiên mới: đọc file này + `CLAUDE.md` + `docs/architecture.md` là đủ để tiếp tục, không cần lịch sử trò chuyện.
 
+## 000. Quyết định D-31 (01/12/2026, Verified)
+
+- Phát hành `v2.47.261201.162354` (`d7304af`, có tag) = v2.46 + Chương 0 / Công cụ Khám phá nốt; deploy GitHub Pages run 46616061800 thành công.
+- Đã gỡ worktree `D:/Projects/VietPiano-intro` + nhánh `feature/music-intro` (đã nằm trọn trong main).
+- Còn lại: worktree Gemini `them_khuong_*` (thay đổi chưa commit) và `aidm/task-28` — chờ quyết định.
+
 ## 00. Gộp feature/music-intro (01/12/2026, Implemented → Verified trên máy, CHƯA push)
 
 - Gộp main vào nhánh (`e73d551`), giải 8 xung đột bằng cách giữ cả hai bên, rồi fast-forward `main`.
