@@ -131,7 +131,8 @@ npm run release -- --no-git    # chỉ ghi file, không commit/tag
 ```
 AudioWorklet ─▶ AudioInput ─▶ PitchDetector (YIN) ─▶ NoteRecognizer ─▶ NoteInputProvider ─▶ PracticeEngine ─▶ UI
                                                                          ▲
-                                                 VirtualInputProvider ───┘   (sau này: MIDIInputProvider)
+                                                 VirtualInputProvider ───┤   (bàn phím ảo / bàn phím máy tính)
+            MidiEngine (Web MIDI / cầu nối native) ─▶ MIDIInputProvider ─┘   (đàn MIDI: Note On/Off, lực gõ, pedal)
 ```
 
 | Module | File |
@@ -144,6 +145,7 @@ AudioWorklet ─▶ AudioInput ─▶ PitchDetector (YIN) ─▶ NoteRecognizer 
 | LessonManager | `src/core/lessons/` |
 | ProgressStorage | `src/core/storage/ProgressStorage.ts` (IndexedDB + localStorage) |
 | DeviceSettings | `src/core/settings/DeviceSettings.ts` (localStorage) |
+| MIDI | `src/core/midi/` (`MidiEngine`, backend Web MIDI / native), `src/core/input/MIDIInputProvider.ts` — chi tiết [docs/midi.md](docs/midi.md) |
 
 **Chống nhảy nhiều nốt** gồm hai lớp: `NoteRecognizer` chỉ phát nốt mới khi có khoảng lặng hoặc *onset*
 (âm lượng tăng đột ngột khi gõ phím) và bỏ qua hoạ âm; `PracticeEngine` chỉ tiến một nốt mỗi sự kiện và bỏ qua
@@ -153,12 +155,15 @@ Chi tiết cho người phát triển: xem [CLAUDE.md](CLAUDE.md) (lệnh, nguy�
 
 ## 7. Giới hạn hiện tại
 
-- Chỉ nhận diện **một nốt tại một thời điểm**: chưa hỗ trợ hợp âm hoặc hai tay cùng lúc.
-- Các ngưỡng nhận diện được tinh chỉnh trên tín hiệu tổng hợp; cần hiệu chỉnh thêm với CLP-123 thật.
-- Nốt rất trầm (dưới Đô2) và rất cao (trên Đô6) nhận kém hơn qua micro; các bài mẫu nằm trong tầm Đô3–Đô5.
-- Wait Mode không chấm nhịp/trường độ.
-- **MIDI**: Safari iPadOS không hỗ trợ Web MIDI API. Để nối dây MIDI cần phát triển ứng dụng native (Swift/SwiftUI +
-  Core MIDI) và cài đặt `MIDIInputProvider` theo interface `NoteInputProvider`.
+- **Micro** chỉ nhận diện **một nốt tại một thời điểm**, không nhận hợp âm. Bài hai tay dùng micro → chỉ chấm giai điệu
+  tay phải (nốt đệm thấp hơn bị bỏ qua).
+- **Hai tay cùng lúc** được chấm khi dùng **đàn MIDI** hoặc **bàn phím ảo** (màn Luyện tập Chờ / Đếm nốt, bài Chờ nốt của giáo trình).
+- Các ngưỡng nhận diện micro được tinh chỉnh trên tín hiệu tổng hợp; chưa hiệu chỉnh với đàn thật (CLP-123).
+- Micro nhận từ khoảng Si1 (60 Hz) tới Đô8; quãng rất trầm và rất cao kém tin cậy hơn. Bài mẫu nằm trong tầm Đô2–Mi6.
+- Wait Mode không chấm nhịp. Trường độ chỉ chấm khi có Note Off (đàn MIDI / bàn phím ảo); micro → "không đo".
+- **MIDI**: chạy trên Chrome / Edge máy tính qua Web MIDI (làm và kiểm thử tự động cho Windows). Safari và mọi trình duyệt trên iPad không có
+  Web MIDI → trên iPad chỉ dùng micro; MIDI trên iPad cần app native (Swift + Core MIDI, cầu nối phía web đã có, app chưa làm).
+  Chưa có đàn MIDI thật nào qua checklist thủ công (bảng tương thích trong docs/midi.md).
 - Dữ liệu chỉ lưu trên thiết bị; xoá dữ liệu Safari sẽ mất tiến độ.
 
 ## Bản quyền nội dung

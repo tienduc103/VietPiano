@@ -133,8 +133,8 @@
 
 | Mã | Tiêu đề | Phụ thuộc | Ưu tiên | Trạng thái | Nghiệm thu |
 |---|---|---|---|---|---|
-| M8-T01 | Cập nhật giới hạn và kiến trúc lỗi thời trong README | M6-T01 | P2 | TODO | Mục Giới hạn không còn ghi chưa hỗ trợ hai tay cùng lúc; Sơ đồ kiến trúc không còn ghi MIDIInputProvider là việc sau này |
-| M8-T02 | Thêm Khám phá nốt nhạc và Thu hoạch cà chua vào kiến trúc trong CLAUDE.md | M7-T07, M3-T12 | P3 | TODO | CLAUDE.md có mục cho src/core/noteDiscovery; CLAUDE.md có mục cho src/core/tomatoHarvest |
+| M8-T01 | Cập nhật giới hạn và kiến trúc lỗi thời trong README | M6-T01 | P2 | DONE | Mục Giới hạn không còn ghi chưa hỗ trợ hai tay cùng lúc; Sơ đồ kiến trúc không còn ghi MIDIInputProvider là việc sau này |
+| M8-T02 | Thêm Khám phá nốt nhạc và Thu hoạch cà chua vào kiến trúc trong CLAUDE.md | M7-T07, M3-T12 | P3 | DONE | CLAUDE.md có mục cho src/core/noteDiscovery; CLAUDE.md có mục cho src/core/tomatoHarvest |
 | M8-T03 | Xoá dòng phiên bản tạm dọc mép trái khi người dùng báo | — | P3 | BLOCKED | Người dùng xác nhận được xoá; App.tsx không còn AppVersionSide; E2E dòng phiên bản cuối trang vẫn đạt |
 | M8-T04 | Gỡ Nhật ký Biểu diễn tạm thời theo docs/perform-log.md | — | P2 | BLOCKED | Người dùng báo đã đủ dữ liệu điều tra; Không còn core/performLog, máy ghi `__vplog`, `npm run perflog`; E2E Biểu diễn vẫn đạt |
 | M8-T05 | Sửa thời lượng e2e toàn bộ trong CLAUDE.md (ghi 8–10 phút, thực tế ~17 phút) | — | P3 | TODO | CLAUDE.md ghi đúng thời lượng đo được |
@@ -223,3 +223,5 @@
 | 01/12/2026 | M10-T01…T06 | giữ BLOCKED | Bảng tương thích docs/midi.md chưa có dòng ✅ phần cứng. Máy dev có cáp MIDI CH345 nhưng chưa chạy checklist |
 | 01/12/2026 | M11-T01…T06 | giữ nguyên | Chỉ có native/ios/MidiBridge.swift tham khảo, chưa có dự án Xcode |
 | 01/12/2026 | M8-T04/T05, M9-T11…T14, M10-T07…T09, M12, M13 | thêm mới | Theo git log 05/11–01/12 (v2.18–v2.48) và các mục "chờ duyệt" trong docs |
+| 01/12/2026 | M8-T01 | TODO → DONE | README: sơ đồ có MidiEngine → MIDIInputProvider, bảng module có dòng MIDI; mục Giới hạn: micro một nốt, hai tay chấm qua MIDI / bàn phím ảo, tầm Si1–Đô8, iPad cần app native |
+| 01/12/2026 | M8-T02 | TODO → DONE | CLAUDE.md thêm `tomatoHarvest/`; docs/architecture.md thêm mục `tomatoHarvest/`. Khám phá nốt nhạc nằm trong `core/curriculum` (không có thư mục noteDiscovery), CLAUDE.md đã ghi từ trước |

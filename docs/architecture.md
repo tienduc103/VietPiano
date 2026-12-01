@@ -167,6 +167,11 @@ src/core/            ← logic thuần TypeScript, KHÔNG import React; mọi th
                              bay lên kèm tiếng nốt, nút Nghe lại; micro tự bỏ nốt lúc app phát). Gợi ý: phím cần đánh, ngón tay, tên phím
                              (theo kiểu chữ gần nhất `labelStyle`), ẩn tên từng nốt cả trên bóng lẫn phím (`hiddenLetters`,
                              `PianoKeyboard.labelFor`). Kỷ lục localStorage theo hồ sơ (`storage.ts`)
+  tomatoHarvest/           "Thu hoạch cà chua" (`screens/TomatoHarvestScreen`, route `tomato-harvest`, `?screen=tomato-harvest`): đọc nốt trên khuông để thỏ hái
+                             đủ 50 quả, KHÔNG giới hạn thời gian. `TomatoHarvestGame` máy trạng thái (ready/playing/waitingForRegrowth/paused/won); 3 cấp
+                             `TOMATO_NOTES` (Dễ Đô–Mi, Trung bình Đô–Sol, Khó Đô–Si quãng 4); cà chua vàng / to, mưa, bướm, khiên, sâu. Độ khó gợi ý từ
+                             nốt đã học (`curriculum/learnedNotes.suggestedTomatoDifficulty`) — CHƯA dùng tập nốt đã học (MILESTONES M7-T09).
+                             `storage.ts` localStorage `vietpiano.tomato-harvest.v1` (kết quả, kỷ lục, bảng xếp hạng gia đình theo hồ sơ) + `.audio.v1`; e2e tomato-harvest.spec.ts
   f1Racing/                "VietPiano F1 Racing" (`screens/F1RacingScreen`, route `f1-racing`, `?screen=f1-racing`): đua top-down 3 làn, tay trái lái
                              bằng 2 phím điều hướng (mặc định C3 / D3, `resolveNavKeys` tự tách khỏi tầm nốt luyện tập và không cho trùng nhau),
                              tay phải đọc nốt trên khuông. `F1RacingGame` máy trạng thái + vật lý bước cố định 120 Hz (ready/countdown/racing/paused/finished):
