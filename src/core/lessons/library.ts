@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 /**
  * Thư viện bài học ban đầu.
  * Các bài hát đều là giai điệu dân gian / thuộc phạm vi công cộng (public domain),
@@ -8,7 +9,7 @@ import { buildAccompaniment, REPERTOIRE_DEFS } from './repertoire';
 import { HAPPY_BIRTHDAY_LESSONS } from './arrangements/happyBirthday';
 import type { Lesson } from './types';
 
-type LessonDef = Omit<Lesson, 'notes' | 'accompaniment'> & { notation: string; accompanimentNotation?: string };
+export type LessonDef = Omit<Lesson, 'notes' | 'accompaniment'> & { notation: string; accompanimentNotation?: string };
 
 /** Giai điệu tay phải Romance d'Amour bản piano dễ Rê thứ (16 ô nhịp, có số ngón tay). */
 export const ROMANCE_MELODY =
@@ -1351,7 +1352,23 @@ const repertoireDefs: LessonDef[] = REPERTOIRE_DEFS.map((r) => {
   };
 });
 
-const parsed: Lesson[] = [...defs, ...repertoireDefs].map(({ notation, accompanimentNotation, ...rest }) => ({
+/**
+ * Bài cá nhân (`personal/*.ts`, đã .gitignore — xem personal/README.md): bài người dùng tự nhập để tập riêng trên máy,
+ * KHÔNG commit, KHÔNG có trên bản deploy (GitHub Actions build từ repo nên không thấy file). Mỗi file `export const lessons: LessonDef[]`.
+ */
+function loadPersonal(): Record<string, { lessons?: LessonDef[] }> {
+  try {
+    return import.meta.glob<{ lessons?: LessonDef[] }>('./personal/*.ts', { eager: true });
+  } catch {
+    return {}; // chạy ngoài Vite (Playwright / script Node): không có import.meta.glob → không có bài cá nhân
+  }
+}
+const personalModules = loadPersonal();
+const personalDefs: LessonDef[] = Object.keys(personalModules)
+  .sort()
+  .flatMap((k) => personalModules[k].lessons ?? []);
+
+const parsed: Lesson[] = [...defs, ...repertoireDefs, ...personalDefs].map(({ notation, accompanimentNotation, ...rest }) => ({
   ...rest,
   notes: parseNotes(notation),
   ...(accompanimentNotation ? { accompaniment: parseAccompaniment(accompanimentNotation) } : {}),
