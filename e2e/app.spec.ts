@@ -876,6 +876,31 @@ test('hàng nút đầu trang chủ nằm trên một dòng ở iPad ngang', asy
   }
 });
 
+test('trang chủ: thẻ Hôm nay có bài kỹ thuật, hàng Nhập môn 4 bước mở thẳng từng màn; trẻ em giữ lối vào Kỹ thuật / Coach', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByTestId('home-stats')).toBeVisible();
+  await page.getByTestId('today-technique').click();
+  await expect(page.getByTestId('technique-screen')).toHaveAttribute('data-tab', 'today');
+  await page.getByRole('button', { name: 'Về trang chủ' }).click();
+  for (const [button, screen] of [
+    ['open-sound-explore', 'sound-explore'],
+    ['open-note-quiz', 'note-quiz'],
+    ['open-technique', 'technique-screen'],
+  ] as const) {
+    await page.getByTestId(button).click();
+    await expect(page.getByTestId(screen)).toBeVisible();
+    await page.goto('/');
+  }
+  // Trẻ em: ô to + hàng nút nhỏ; số liệu ẩn.
+  const uiToggle = page.getByTestId('ui-mode-toggle');
+  await uiToggle.click();
+  await expect(page.getByTestId('dashboard')).toHaveAttribute('data-ui-mode', 'kids');
+  await expect(page.getByTestId('home-stats')).toHaveCount(0);
+  await expect(page.getByTestId('open-technique')).toBeVisible();
+  await page.getByTestId('open-coach').click();
+  await expect(page.getByTestId('open-coach')).toHaveCount(0);
+});
+
 test('?screen=library mở trang chủ, cuộn sẵn tới thư viện; "Về thư viện" từ bài luyện cũng vậy', async ({ page }) => {
   await page.goto('/?screen=library');
   await expect(page.getByTestId('current-level')).toBeAttached();

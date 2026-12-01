@@ -1,8 +1,10 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { CURRICULUM } from '../core/curriculum/content/curriculum';
+import { GUEST_PROFILE } from '../core/curriculum/progress';
 import { text } from '../core/curriculum/types';
 import { achievements, currentLevel, lessonStatus, levelProgress } from '../core/curriculum/unlock';
-import { useApp } from '../store/appStore';
+import type { TodayItem } from '../core/technique/recommend';
+import { useApp, type Route } from '../store/appStore';
 import { useCurriculum } from '../store/curriculumStore';
 import { activeProfile, useProfiles } from '../store/profileStore';
 import { useSettings } from '../store/settingsStore';
@@ -17,20 +19,24 @@ import { SmartShortcutBar } from '../components/shortcuts/SmartShortcutBar';
 
 const scrollToLibrary = (behavior: ScrollBehavior) => document.getElementById('library')?.scrollIntoView({ behavior, block: 'start' });
 
-/** Nút trên đầu trang: gọn lại để cả hàng nằm trên một dòng từ iPad ngang (≥ 1024px), vẫn cao 48px. */
-const HEADER_BUTTON = 'shrink-0 px-2! text-sm! whitespace-nowrap';
-/** Nút có biểu tượng dễ nhận (Trò chơi, Thư viện, Cài đặt): dưới 1280px chỉ hiện biểu tượng (tên vẫn đọc được qua sr-only). */
-const ICON_ONLY_BELOW_XL = 'min-w-12 justify-center';
-const LABEL_BELOW_XL = 'sr-only xl:not-sr-only';
-
 type UiModeSetting = 'auto' | 'kids' | 'adult';
 const UI_MODE_LABEL: Record<UiModeSetting, string> = { auto: 'Tự động', kids: 'Trẻ em', adult: 'Người lớn' };
 /** Nút giao diện xoay vòng Tự động → Trẻ em → Người lớn → Tự động. */
 const UI_MODE_NEXT: Record<UiModeSetting, UiModeSetting> = { auto: 'kids', kids: 'adult', adult: 'auto' };
 
+/** Lộ trình nhập môn cho bé, theo thứ tự: âm thanh cao/thấp/dài/ngắn → từng nốt → trộn nốt → đố hình nốt. */
+const INTRO_STEPS: { route: Route; icon: string; label: string; testId: string }[] = [
+  { route: { name: 'sound-explore' }, icon: '🚀', label: 'Âm thanh', testId: 'open-sound-explore' },
+  { route: { name: 'supplement' }, icon: '🎵', label: 'Làm quen nốt', testId: 'open-supplement' },
+  { route: { name: 'note-discovery' }, icon: '🎹', label: 'Khám phá nốt', testId: 'open-note-discovery' },
+  { route: { name: 'note-quiz' }, icon: '❓', label: 'Đố bé nốt gì?', testId: 'open-note-quiz' },
+];
+
 /**
- * Trang chủ: phía trên là giáo trình (cấp đang học, tiến độ, buổi tiếp theo, thành tích),
- * phía dưới là Thư viện bài. `focus="library"` (route `library`) cuộn thẳng xuống thư viện.
+ * Trang chủ (docs/architecture.md → screens): đầu trang gọn (logo · giao diện · toàn màn hình · ⚙), hồ sơ + lối tắt,
+ * thẻ "Hôm nay" (buổi giáo trình tiếp theo + bài kỹ thuật hôm nay của Smart Practice), lưới mục lớn, thành tích,
+ * rồi Thư viện bài ở cuối. `focus="library"` (route `library`) cuộn thẳng xuống thư viện.
+ * Trẻ em / Người lớn chỉ khác trình bày: trẻ em ô to hơn, ẩn số liệu; Kỹ thuật + AI Coach thành hàng nút nhỏ.
  */
 export function DashboardScreen({ focus }: { focus?: 'library' }) {
   const navigate = useApp((s) => s.navigate);
@@ -51,18 +57,72 @@ export function DashboardScreen({ focus }: { focus?: 'library' }) {
   const nextStatus = next ? lessonStatus(next, records) : null;
   const recent = [...all].filter((r) => r.lastPracticedAt > 0).sort((a, b) => b.lastPracticedAt - a.lastPracticedAt)[0];
   const pct = progress ? Math.round((progress.completed / progress.total) * 100) : 0;
+  const levelIndex = level ? CURRICULUM.levels.findIndex((l) => l.levelId === level.levelId) + 1 : 0;
 
   useEffect(() => {
     if (focus === 'library') scrollToLibrary('instant');
   }, [focus]);
 
+  const curriculumTile = (
+    <Tile
+      className="from-indigo-500 to-violet-500"
+      icon="📘"
+      title="Giáo trình"
+      hint={level ? `Cấp ${levelIndex}/${CURRICULUM.levels.length} · ${pct}%` : `${CURRICULUM.levels.length} cấp độ`}
+      onClick={() => navigate({ name: 'curriculum', ...(level ? { levelId: level.levelId } : {}) })}
+      testId="open-curriculum"
+      kids={kids}
+    />
+  );
+  const libraryTile = (
+    <Tile className="from-sky-500 to-cyan-400" icon="📚" title="Thư viện bài" hint="Bài tập, bài hát, bản phối hai tay" onClick={() => scrollToLibrary('smooth')} testId="open-library" kids={kids} />
+  );
+  const gamesTile = (
+    <Tile className="from-orange-500 to-rose-400" icon="🎮" title="Trò chơi" hint="Săn nốt, Flappy, Bóng bay, F1…" onClick={() => navigate({ name: 'games' })} testId="open-games" kids={kids} />
+  );
+
+  /** Nhập môn: một hàng gồm 4 bước theo thứ tự — mỗi bước mở thẳng màn của nó (không thêm màn trung gian). */
+  const introRow = (
+    <section
+      className={`flex flex-wrap items-center gap-3 rounded-3xl bg-gradient-to-br from-emerald-500 to-green-500 p-4 text-white shadow-md lg:flex-nowrap ${kids ? 'mb-3' : 'mt-3'}`}
+      data-testid="intro-tile"
+    >
+      <div className="flex shrink-0 items-center gap-3 lg:w-60">
+        <span aria-hidden className={kids ? 'text-5xl' : 'text-4xl'}>
+          🌱
+        </span>
+        <div>
+          <div className={`font-extrabold ${kids ? 'text-2xl' : 'text-xl'}`}>Nhập môn</div>
+          <div className="text-sm opacity-90">{kids ? 'Đi lần lượt nhé!' : 'Cho bé 4–6 tuổi, theo thứ tự'}</div>
+        </div>
+      </div>
+      <div className="grid min-w-0 flex-1 basis-full grid-cols-2 gap-2 sm:grid-cols-4 lg:basis-auto">
+        {INTRO_STEPS.map((s, i) => (
+          <button
+            key={s.testId}
+            type="button"
+            onClick={() => navigate(s.route)}
+            data-testid={s.testId}
+            className={`flex items-center gap-2 rounded-2xl bg-white/20 px-3 text-left font-semibold hover:bg-white/30 active:bg-white/40 ${kids ? 'min-h-16 text-lg' : 'min-h-12 text-sm'}`}
+          >
+            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-white/30 text-xs tabular-nums">{i + 1}</span>
+            <span aria-hidden className={kids ? 'text-2xl' : 'text-lg'}>
+              {s.icon}
+            </span>
+            <span className="min-w-0 leading-tight">{s.label}</span>
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+
   return (
     <div className="h-full overflow-y-auto" data-testid="dashboard" data-ui-mode={mode}>
       <div className="mx-auto max-w-6xl px-6 pt-[calc(1.5rem+env(safe-area-inset-top,0px)+var(--fullscreen-top-gap))] pb-10">
-        <header className="flex flex-wrap items-center gap-2 pl-10 lg:flex-nowrap" data-testid="dashboard-header">
-          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="h-10 w-10 shrink-0 drop-shadow-sm" />
-          <div className="min-w-32 flex-1">
-            <h1 className="bg-gradient-to-r from-indigo-600 via-violet-600 to-fuchsia-500 bg-clip-text text-2xl font-extrabold tracking-tight text-transparent dark:from-indigo-300 dark:via-violet-300 dark:to-fuchsia-300">
+        <header className="flex items-center gap-2 pl-10" data-testid="dashboard-header">
+          <img src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" className="h-10 w-10 shrink-0" />
+          <div className="min-w-0 flex-1">
+            <h1 className="bg-gradient-to-r from-violet-600 via-fuchsia-500 to-orange-400 bg-clip-text text-2xl font-extrabold tracking-tight text-transparent dark:from-violet-300 dark:via-fuchsia-300 dark:to-orange-300">
               VietPiano
             </h1>
             <p className="truncate text-sm text-slate-500 dark:text-slate-400">
@@ -77,30 +137,14 @@ export function DashboardScreen({ focus }: { focus?: 'library' }) {
             aria-label={`Giao diện: ${UI_MODE_LABEL[uiMode]} — bấm để đổi`}
             title="Đổi giao diện: Tự động → Trẻ em → Người lớn"
             onClick={() => update({ uiMode: UI_MODE_NEXT[uiMode] })}
-            className="min-h-12 w-28 shrink-0 cursor-pointer rounded-xl bg-white/95 px-2 text-sm font-semibold whitespace-nowrap text-indigo-700 shadow-xs ring-1 ring-slate-200/90 transition-all duration-150 hover:bg-slate-50 active:scale-[0.98] dark:bg-slate-800/90 dark:text-indigo-300 dark:ring-slate-700 dark:hover:bg-slate-700/80"
+            className="min-h-12 w-28 shrink-0 rounded-xl bg-violet-100 px-2 text-sm font-semibold whitespace-nowrap text-fuchsia-700 hover:bg-violet-200 dark:bg-slate-700 dark:text-fuchsia-300 dark:hover:bg-slate-600"
           >
             {UI_MODE_LABEL[uiMode]}
           </button>
           <FullscreenButton className="shrink-0" />
-          <Button className={HEADER_BUTTON} onClick={() => navigate({ name: 'note-discovery' })} data-testid="open-note-discovery">
-            <span aria-hidden>🎹</span>
-            <span>Khám phá nốt</span>
-          </Button>
-          <Button className={HEADER_BUTTON} onClick={() => navigate({ name: 'supplement' })} data-testid="open-supplement">
-            <span aria-hidden>🎵</span>
-            <span>Làm quen nốt</span>
-          </Button>
-          <Button className={`${HEADER_BUTTON} ${ICON_ONLY_BELOW_XL}`} title="Trò chơi" onClick={() => navigate({ name: 'games' })} data-testid="open-games">
-            <Icon name="gamepad" />
-            <span className={LABEL_BELOW_XL}>Trò chơi</span>
-          </Button>
-          <Button className={`${HEADER_BUTTON} ${ICON_ONLY_BELOW_XL}`} title="Thư viện" onClick={() => scrollToLibrary('smooth')} data-testid="open-library">
-            <Icon name="count" />
-            <span className={LABEL_BELOW_XL}>Thư viện</span>
-          </Button>
-          <Button className={`${HEADER_BUTTON} ${ICON_ONLY_BELOW_XL}`} title="Cài đặt" onClick={() => navigate({ name: 'settings' })}>
+          <Button className="min-w-12 shrink-0 px-2!" title="Cài đặt" onClick={() => navigate({ name: 'settings' })} data-testid="open-settings">
             <Icon name="settings" />
-            <span className={LABEL_BELOW_XL}>Cài đặt</span>
+            <span className="sr-only">Cài đặt</span>
           </Button>
         </header>
 
@@ -117,54 +161,80 @@ export function DashboardScreen({ focus }: { focus?: 'library' }) {
         </div>
 
         {level && progress && (
-          <section className="mt-6 grid gap-4 lg:grid-cols-[3fr_2fr]">
-            <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-violet-600 to-fuchsia-600 p-6 text-white shadow-xl shadow-indigo-500/20 ring-1 ring-white/20">
-              <div className="text-xs font-semibold tracking-wider uppercase opacity-85">Đang học</div>
-              <h2 className="mt-0.5 text-2xl font-extrabold tracking-tight" data-testid="current-level">
+          <section className="mt-6 grid gap-4 lg:grid-cols-[3fr_2fr]" data-testid="today">
+            <div className="rounded-3xl bg-gradient-to-br from-violet-600 to-fuchsia-500 p-5 text-white shadow-lg shadow-fuchsia-500/30">
+              <div className="text-xs font-bold tracking-widest uppercase opacity-90">★ Hôm nay · đang học</div>
+              <h2 className="text-2xl font-extrabold" data-testid="current-level">
                 {text(level.title)}
               </h2>
-              <div className="mt-4 h-3 overflow-hidden rounded-full bg-black/20 p-0.5 ring-1 ring-white/20">
-                <div className="h-full rounded-full bg-white shadow-xs transition-[width] duration-500" style={{ width: `${pct}%` }} />
+              <div className="mt-3 h-3 overflow-hidden rounded-full bg-white/30">
+                <div className="h-full rounded-full bg-white transition-[width] duration-500" style={{ width: `${pct}%` }} />
               </div>
-              <div className="mt-1.5 text-sm font-medium tabular-nums opacity-95" data-testid="level-progress">
+              <div className="mt-1 text-sm tabular-nums" data-testid="level-progress">
                 {progress.completed}/{progress.total} buổi · {pct}%
               </div>
               {next ? (
-                <div className="mt-5 rounded-2xl bg-white/15 p-4 backdrop-blur-md ring-1 ring-white/25">
-                  <div className="text-xs font-semibold tracking-wider uppercase opacity-85">
-                    {nextStatus === 'in-progress' ? 'Đang học dở' : 'Buổi tiếp theo'}
-                  </div>
-                  <div className="mt-0.5 text-xl font-bold tracking-tight" data-testid="next-lesson">
+                <div className="mt-4 flex flex-wrap items-end gap-x-4 gap-y-3 rounded-2xl bg-white/15 p-4">
+                  <div className="min-w-0 flex-1 basis-64">
+                  <div className="text-sm opacity-90">{nextStatus === 'in-progress' ? 'Đang học dở' : 'Buổi tiếp theo'}</div>
+                  <div className="text-xl font-bold" data-testid="next-lesson">
                     Buổi {next.number}: {text(next.title)}
                   </div>
-                  <p className="mt-1 text-sm leading-relaxed opacity-90">{text(next.ageVariants[mode]?.description ?? next.description)}</p>
-                  <Button variant="secondary" className="mt-4 min-w-48 text-lg shadow-md" onClick={() => navigate({ name: 'lesson', lessonId: next.lessonId })} data-testid="continue-learning">
+                  <p className="mt-1 text-sm opacity-90">{text(next.ageVariants[mode]?.description ?? next.description)}</p>
+                  </div>
+                  <Button variant="secondary" className="min-w-44 shrink-0 text-lg" onClick={() => navigate({ name: 'lesson', lessonId: next.lessonId })} data-testid="continue-learning">
                     <Icon name="play" />
                     {kids ? 'Học thôi!' : nextStatus === 'in-progress' ? 'Tiếp tục học' : 'Bắt đầu'}
                   </Button>
                 </div>
               ) : (
-                <p className="mt-5 text-xl font-bold">🎓 Đã hoàn thành cấp độ này!</p>
+                <p className="mt-4 text-xl font-bold">🎓 Đã hoàn thành cấp độ này!</p>
               )}
             </div>
             <div className="grid content-start gap-3">
-              <Stat label="Thời gian luyện giáo trình" value={formatDuration(practiceMs)} />
-              <Stat label="Buổi đã đạt" value={`${all.filter((r) => r.passed).length}`} />
-              {recent && <Stat label="Lần học gần nhất" value={new Date(recent.lastPracticedAt).toLocaleDateString('vi-VN')} />}
-              <Button onClick={() => navigate({ name: 'curriculum', levelId: level.levelId })} data-testid="open-curriculum">
-                Xem toàn bộ giáo trình
-              </Button>
-              <Button onClick={() => navigate({ name: 'coach' })} data-testid="open-coach">
-                <span aria-hidden>🤖</span> AI Piano Coach — chấm bài đàn
-              </Button>
+              <TechniqueToday kids={kids} profileKey={profile?.id ?? GUEST_PROFILE} onOpen={() => navigate({ name: 'technique', tab: 'today' })} />
+              {kids ? (
+                <Suggestion icon="❓" iconBg="bg-amber-100 dark:bg-amber-900/50" title="Đố bé nốt gì?" hint="Chạm vào hình nốt đúng" onClick={() => navigate({ name: 'note-quiz' })} />
+              ) : (
+                <div className="grid grid-cols-3 gap-2" data-testid="home-stats">
+                  <Stat label="Thời gian luyện" value={formatDuration(practiceMs)} title="Thời gian luyện giáo trình" />
+                  <Stat label="Buổi đã đạt" value={`${all.filter((r) => r.passed).length}`} />
+                  <Stat label="Gần nhất" value={recent ? new Date(recent.lastPracticedAt).toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' }) : '—'} title="Lần học gần nhất" />
+                </div>
+              )}
             </div>
           </section>
         )}
 
+        <h2 className="mt-6 mb-3 text-base font-semibold text-slate-500 dark:text-slate-400">Tất cả</h2>
+        {kids && introRow}
+        <section className={`grid gap-3 ${kids ? 'grid-cols-3' : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5'}`} data-testid="home-tiles">
+          {curriculumTile}
+          {kids ? gamesTile : libraryTile}
+          {kids ? libraryTile : gamesTile}
+          {!kids && (
+            <>
+              <Tile className="from-purple-500 to-pink-500" icon="✋" title="Kỹ thuật ngón tay" hint="5 ngón, 8 ngón, chuyển ngón" onClick={() => navigate({ name: 'technique' })} testId="open-technique" kids={false} />
+              <Tile className="from-slate-600 to-slate-500" icon="🤖" title="AI Piano Coach" hint="Chấm bài theo bản nhạc" onClick={() => navigate({ name: 'coach' })} testId="open-coach" kids={false} />
+            </>
+          )}
+        </section>
+        {!kids && introRow}
+        {kids && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Button onClick={() => navigate({ name: 'technique' })} data-testid="open-technique">
+              <span aria-hidden>✋</span> Kỹ thuật ngón tay
+            </Button>
+            <Button onClick={() => navigate({ name: 'coach' })} data-testid="open-coach">
+              <span aria-hidden>🤖</span> AI Piano Coach
+            </Button>
+          </div>
+        )}
+
         <section className="mt-6 flex items-center gap-3">
-          <h2 className="shrink-0 text-base font-semibold text-slate-800 dark:text-slate-100">
+          <h2 className="shrink-0 text-base font-semibold">
             Thành tích{' '}
-            <span className="text-sm font-normal text-slate-500 tabular-nums dark:text-slate-400">
+            <span className="text-sm font-normal text-slate-500 dark:text-slate-400">
               {badges.filter((b) => b.earned).length}/{badges.length}
             </span>
           </h2>
@@ -174,7 +244,7 @@ export function DashboardScreen({ focus }: { focus?: 'library' }) {
               <span
                 key={b.id}
                 title={b.title}
-                className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${b.earned ? 'bg-amber-100/90 text-amber-900 ring-1 ring-amber-300 dark:bg-amber-900/50 dark:text-amber-100 dark:ring-amber-700' : 'bg-slate-100 text-slate-400 ring-1 ring-slate-200/70 dark:bg-slate-800/80 dark:text-slate-500 dark:ring-slate-700/70'}`}
+                className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${b.earned ? 'bg-amber-100 text-amber-900 ring-2 ring-amber-300 dark:bg-amber-900/50 dark:text-amber-100' : 'bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500'}`}
                 data-earned={b.earned}
               >
                 {b.earned ? '🏅 ' : '○ '}
@@ -193,11 +263,88 @@ export function DashboardScreen({ focus }: { focus?: 'library' }) {
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
+/** Ô lớn của lưới mục: nền màu, biểu tượng to, tên + một dòng gợi ý. */
+function Tile({ className, icon, title, hint, onClick, testId, kids }: { className: string; icon: string; title: string; hint: string; onClick: () => void; testId: string; kids: boolean }) {
   return (
-    <div className="rounded-2xl bg-white/95 px-4 py-3.5 shadow-sm shadow-slate-900/5 ring-1 ring-slate-200/80 backdrop-blur-md dark:bg-slate-900/85 dark:shadow-none dark:ring-slate-800">
-      <div className="text-xs font-medium text-slate-500 dark:text-slate-400">{label}</div>
-      <div className="mt-0.5 text-2xl font-bold text-slate-800 tabular-nums dark:text-slate-100">{value}</div>
+    <button
+      type="button"
+      onClick={onClick}
+      data-testid={testId}
+      className={`flex flex-col items-start justify-between rounded-3xl bg-gradient-to-br p-4 text-left text-white shadow-md transition hover:brightness-110 active:brightness-95 ${kids ? 'min-h-36' : 'min-h-28'} ${className}`}
+    >
+      <span aria-hidden className={kids ? 'text-5xl' : 'text-4xl'}>
+        {icon}
+      </span>
+      <span>
+        <span className={`block font-extrabold ${kids ? 'text-2xl' : 'text-xl'}`}>{title}</span>
+        <span className="block text-sm opacity-90">{hint}</span>
+      </span>
+    </button>
+  );
+}
+
+function Suggestion({ icon, iconBg, title, hint, reason, onClick, testId }: { icon: string; iconBg: string; title: ReactNode; hint: string; reason?: string; onClick: () => void; testId?: string }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      data-testid={testId}
+      className="flex min-h-16 items-center gap-3 rounded-2xl bg-white/80 px-4 py-3 text-left shadow-sm ring-1 ring-violet-100 hover:bg-violet-50 dark:bg-slate-800/80 dark:ring-violet-900 dark:hover:bg-slate-700"
+    >
+      <span aria-hidden className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl text-2xl ${iconBg}`}>
+        {icon}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block font-bold">{title}</span>
+        <span className="block text-xs text-slate-500 dark:text-slate-400">{hint}</span>
+        {reason && <span className="mt-0.5 block text-xs text-slate-500 dark:text-slate-400">{reason}</span>}
+      </span>
+    </button>
+  );
+}
+
+/**
+ * Bài kỹ thuật đầu tiên của "Bài luyện hôm nay" (Smart Practice, chỉ đề xuất theo luật — AI cục bộ sắp xếp ở màn
+ * Kỹ thuật). Bấm → mở tab Hôm nay của màn Kỹ thuật (Bắt đầu / Đổi bài ở đó, không ghi phản hồi từ trang chủ).
+ * Nạp module lúc chạy để kho kết quả Coach không vào gói chính; tính năng tắt / lỗi → không hiện gì.
+ */
+function TechniqueToday({ kids, profileKey, onOpen }: { kids: boolean; profileKey: string; onOpen: () => void }) {
+  const [item, setItem] = useState<TodayItem | null>(null);
+  useEffect(() => {
+    let live = true;
+    void (async () => {
+      try {
+        const [{ smartPractice }, { smartPracticeStore }] = await Promise.all([import('../hooks/useSmartPractice'), import('../core/smartPractice/store')]);
+        if (!smartPracticeStore.loadSettings().enabled) return;
+        const plan = await smartPractice.getPracticeRecommendations(profileKey, { audience: kids ? 'kids' : 'adult' });
+        if (live) setItem(plan.fatigue ? null : (plan.items[0] ?? null));
+      } catch {
+        if (live) setItem(null);
+      }
+    })();
+    return () => {
+      live = false;
+    };
+  }, [profileKey, kids]);
+  if (!item) return null;
+  return (
+    <Suggestion
+      icon="✋"
+      iconBg="bg-pink-100 dark:bg-pink-900/50"
+      title={kids ? 'Khởi động ngón tay' : item.title}
+      hint={`${item.minutes} phút · Kỹ thuật hôm nay`}
+      {...(kids ? {} : { reason: item.reason })}
+      onClick={onOpen}
+      testId="today-technique"
+    />
+  );
+}
+
+function Stat({ label, value, title }: { label: string; value: string; title?: string }) {
+  return (
+    <div className="rounded-2xl bg-white/80 px-3 py-2 shadow-sm ring-1 ring-violet-100 dark:bg-slate-800/80 dark:ring-violet-900" title={title}>
+      <div className="truncate text-xs text-slate-500 dark:text-slate-400">{label}</div>
+      <div className="truncate text-xl font-bold tabular-nums">{value}</div>
     </div>
   );
 }
