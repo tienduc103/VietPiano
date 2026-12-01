@@ -1,5 +1,9 @@
 # Milestones
 
+> Bản gốc 05/11/2026 (AI Dev Manager, task #28). **Rà soát lại 01/12/2026** (v2.48) bằng cách đối chiếu code, git và docs:
+> các dòng đổi trạng thái có ghi lý do ở mục "Nhật ký rà soát" cuối file; thêm M12 (đã làm sau 05/11) và M13 (chờ quyết định).
+> Trạng thái: DONE · IN_PROGRESS (đang có người làm) · TODO (chưa ai làm) · BLOCKED (chờ thiết bị thật / quyết định của chủ dự án).
+
 ## M0 – MVP chạy được: đánh đúng nốt qua micro thì khuông nhạc tự chuyển nốt
 
 | Mã | Tiêu đề | Phụ thuộc | Ưu tiên | Trạng thái | Nghiệm thu |
@@ -121,9 +125,9 @@
 | M7-T06 | Engine hoạt động Khám phá nốt nhạc và màn học theo chặng | M7-T05 | P1 | DONE | NoteDiscoveryEngine.test.ts đạt; E2E vào thẳng chặng 2 qua URL và tương tác phím C4 |
 | M7-T07 | Ôn tập thích ứng theo mức thành thạo từng nốt | M7-T06 | P1 | DONE | AdaptiveReviewService.test.ts đạt |
 | M7-T08 | Bóng bay Tìm nốt lấy nốt ưu tiên từ tiến độ Khám phá nốt nhạc | M7-T07, M3-T10 | P2 | DONE | NotePoolProvider.test.ts đạt; BalloonPopScreen gọi getForBalloonHunt |
-| M7-T09 | Thu hoạch cà chua dùng tập nốt đã học từ Khám phá nốt nhạc | M7-T07, M3-T12 | P2 | IN_PROGRESS | TomatoHarvestScreen dùng cả notes lẫn suggestedDifficulty của getForTomatoHarvest; Chưa có dữ liệu thì dùng tập C4, D4, E4 |
-| M7-T10 | Flappy Note dùng tập nốt đã học từ Khám phá nốt nhạc | M7-T07, M3-T09 | P2 | IN_PROGRESS | FlappyNoteScreen gọi getForFlappyNote; Unit test cho getForFlappyNote đạt; Chưa có dữ liệu thì dùng tập C4, D4, E4 |
-| M7-T11 | F1 Racing dùng dải nốt đã học từ Khám phá nốt nhạc | M7-T07, M3-T11 | P2 | IN_PROGRESS | F1RacingScreen gọi getForF1Racing; Phím điều hướng vẫn tách khỏi tầm nốt luyện tập; Chưa có dữ liệu thì dùng tập C4, D4, E4 |
+| M7-T09 | Thu hoạch cà chua dùng tập nốt đã học từ Khám phá nốt nhạc | M7-T07, M3-T12 | P2 | TODO | TomatoHarvestScreen dùng cả notes lẫn suggestedDifficulty của getForTomatoHarvest; Chưa có dữ liệu thì dùng tập C4, D4, E4 |
+| M7-T10 | Flappy Note dùng tập nốt đã học từ Khám phá nốt nhạc | M7-T07, M3-T09 | P2 | TODO | FlappyNoteScreen gọi getForFlappyNote; Unit test cho getForFlappyNote đạt; Chưa có dữ liệu thì dùng tập C4, D4, E4 |
+| M7-T11 | F1 Racing dùng dải nốt đã học từ Khám phá nốt nhạc | M7-T07, M3-T11 | P2 | TODO | F1RacingScreen gọi getForF1Racing; Phím điều hướng vẫn tách khỏi tầm nốt luyện tập; Chưa có dữ liệu thì dùng tập C4, D4, E4 |
 
 ## M8 – Tài liệu khớp với code hiện tại và gỡ phần tạm thời
 
@@ -132,6 +136,8 @@
 | M8-T01 | Cập nhật giới hạn và kiến trúc lỗi thời trong README | M6-T01 | P2 | TODO | Mục Giới hạn không còn ghi chưa hỗ trợ hai tay cùng lúc; Sơ đồ kiến trúc không còn ghi MIDIInputProvider là việc sau này |
 | M8-T02 | Thêm Khám phá nốt nhạc và Thu hoạch cà chua vào kiến trúc trong CLAUDE.md | M7-T07, M3-T12 | P3 | TODO | CLAUDE.md có mục cho src/core/noteDiscovery; CLAUDE.md có mục cho src/core/tomatoHarvest |
 | M8-T03 | Xoá dòng phiên bản tạm dọc mép trái khi người dùng báo | — | P3 | BLOCKED | Người dùng xác nhận được xoá; App.tsx không còn AppVersionSide; E2E dòng phiên bản cuối trang vẫn đạt |
+| M8-T04 | Gỡ Nhật ký Biểu diễn tạm thời theo docs/perform-log.md | — | P2 | BLOCKED | Người dùng báo đã đủ dữ liệu điều tra; Không còn core/performLog, máy ghi `__vplog`, `npm run perflog`; E2E Biểu diễn vẫn đạt |
+| M8-T05 | Sửa thời lượng e2e toàn bộ trong CLAUDE.md (ghi 8–10 phút, thực tế ~17 phút) | — | P3 | TODO | CLAUDE.md ghi đúng thời lượng đo được |
 
 ## M9 – Trải nghiệm chính được xác nhận trên iPad thật và đàn thật
 
@@ -147,6 +153,10 @@
 | M9-T08 | Chạy checklist 5 ngón bằng micro trên iPad Safari | M7-T02 | P1 | BLOCKED | Nốt lặp không nhảy 2 bước; Tay trái C3–G3 nhận đúng quãng tám; Luân phiên không nhận âm ngân thành nốt sau |
 | M9-T09 | Kiểm tra 5 ngón hai tay bằng bàn phím ảo đa chạm trên iPad | M7-T04 | P2 | BLOCKED | Chạm hai phím cùng lúc thì qua bước; Chạm cách nhau trên 0,25 s hiện "chưa cùng lúc" |
 | M9-T10 | Kiểm tra bố cục và luồng 5 ngón trên thiết bị thật | M7-T03 | P2 | BLOCKED | Dark mode và iPad dọc không che nút; Đổi hồ sơ cho thống kê riêng; Luyện lại mở đúng chuỗi cũ; Thế Rê trưởng và Fa chấm đúng phím đen |
+| M9-T11 | Kiểm tra "Khám phá âm thanh" trên iPad với trẻ 4–6 tuổi | M9-T01 | P1 | BLOCKED | Micro phân loại đúng cao / thấp, dài / ngắn trên đàn thật; Bé tự làm được không cần đọc chữ |
+| M9-T12 | Kiểm tra "Đố bé nốt gì?" trên iPad với trẻ thật | M9-T07 | P1 | BLOCKED | Chạm ô hình nốt chính xác; Giọng cô nghe rõ ở cả 4 tốc độ đọc; Gợi ý 4 bậc dễ hiểu với bé |
+| M9-T13 | Kiểm tra "Cầu vồng hai bàn tay" trên iPad (micro một tay) | M9-T01 | P2 | BLOCKED | Micro chấm đúng tay đang tập; Bố cục cầu vồng + hình nốt không che nút |
+| M9-T14 | Kiểm tra Chương 0 + Công cụ Khám phá nốt trên iPad (checklist docs/music-intro.md) | M9-T01 | P2 | BLOCKED | Đạt checklist trong docs/music-intro.md |
 
 ## M10 – Đàn MIDI thật trên Windows qua được checklist và có bảng tương thích
 
@@ -158,6 +168,9 @@
 | M10-T04 | Chạy bài học và trò chơi trên đàn MIDI thật | M10-T01 | P1 | BLOCKED | Luyện tập chấm cả hai tay và pedal; Biểu diễn chấm trường độ theo Note Off; Điều hướng bằng phím đàn đúng; Controller 25 phím chỉnh Quãng tám chơi được |
 | M10-T05 | Chạy checklist 5 ngón trên đàn MIDI thật | M10-T01, M7-T04 | P2 | BLOCKED | Hai tay cùng lúc đạt ở 3 mức độ đồng thời; Giữ phím không tính lặp; Rút dây không treo; Đàn có loa và micro bật thì nốt chỉ tính một lần |
 | M10-T06 | Ghi kết quả đàn đã thử vào bảng tương thích trong docs/midi.md | M10-T01 | P2 | BLOCKED | Mỗi dòng ✅ có thiết bị, hệ điều hành, trình duyệt, kết nối, ngày và người thử |
+| M10-T07 | Chạy "Cầu vồng hai bàn tay" hai tay trên đàn MIDI thật | M10-T01 | P2 | BLOCKED | Hai tay cùng bước, ngược chiều, trường độ chấm đúng theo Note On / Note Off |
+| M10-T08 | Chạy AI Piano Coach + Luyện kỹ thuật trên đàn MIDI thật, đo độ trễ | M10-T01 | P1 | BLOCKED | Chấm theo bản nhạc khớp với nốt đã đánh; Mốc timeStamp đàn thật không lệch (nghi lệch qua Nhật ký Biểu diễn) |
+| M10-T09 | Biểu diễn Happy Birthday 3 cấp + pedal trên đàn MIDI thật | M10-T01 | P2 | BLOCKED | Chấm trường độ và pedal đúng; Không nhận nhầm nốt hoà âm |
 
 ## M11 – App iPad Core MIDI chạy được với đàn thật
 
@@ -169,3 +182,44 @@
 | M11-T04 | Nút ghép Bluetooth MIDI trong app iPad | M11-T02 | P2 | BLOCKED | pairBluetooth mở CABTMIDICentralViewController; Đàn BLE đã ghép hiện trong danh sách |
 | M11-T05 | Chạy checklist MIDI trên iPad với đàn USB-C và đàn Bluetooth | M11-T02, M11-T04 | P1 | BLOCKED | Checklist kết nối và tín hiệu đạt trên cả hai loại đàn; Cột iPad của bảng tương thích được cập nhật |
 | M11-T06 | App vỏ WebView2 cho Windows khi đàn BLE không lộ qua Web MIDI | M10-T01 | P3 | TODO | Chỉ làm khi M10-T01 cho thấy đàn BLE không lộ qua Web MIDI; Dùng cùng giao thức với platform windows; Đàn BLE hiện trong danh sách |
+
+## M12 – Đã làm sau 05/11/2026 (bổ sung khi rà soát 01/12)
+
+| Mã | Tiêu đề | Phụ thuộc | Ưu tiên | Trạng thái | Nghiệm thu |
+|---|---|---|---|---|---|
+| M12-T01 | AI Piano Coach: log MIDI gốc, chấm theo bản nhạc, nhận xét AI cục bộ có xác minh (v2.18–v2.22, docs/ai-coach) | M4-T01 | P1 | DONE | e2e coach.spec.ts đạt; AI không tạo / sửa điểm |
+| M12-T02 | Lối tắt cá nhân Quick Access + Lối tắt thông minh (v2.19–v2.20, docs/shortcuts.md, docs/smart-shortcuts.md) | — | P2 | DONE | e2e shortcuts.spec.ts đạt |
+| M12-T03 | Ẩn / hiện bộ đếm đúng – sai ở màn Luyện tập (v2.20) | — | P3 | DONE | e2e đạt |
+| M12-T04 | Luyện kỹ thuật ngón tay 67 bài + AI Smart Practice (v2.24, docs/finger-coach) | M12-T01 | P1 | DONE | e2e technique.spec.ts đạt |
+| M12-T05 | Nhật ký Biểu diễn TẠM THỜI để điều tra chấm sai (v2.24, docs/perform-log.md) | — | P1 | DONE | e2e perform-log.spec.ts đạt; gỡ ở M8-T04 |
+| M12-T06 | "Khám phá âm thanh — Cao độ và Trường độ" cho bé 4–6 tuổi (v2.29, docs/sound-explore.md) | — | P1 | DONE | e2e sound-explore.spec.ts đạt; thử thật ở M9-T11 |
+| M12-T07 | Trò "Đố bé nốt gì?" + gợi ý thông minh 4 bậc + ⚡ tốc độ (v2.29, v2.46, docs/note-quiz.md) | — | P1 | DONE | e2e note-quiz.spec.ts đạt; thử thật ở M9-T12 |
+| M12-T08 | Thư viện: Canon in D, A B C Song, dấu lặng tay phải, bài chép từ sách PPS (v2.32–v2.45) | M0-T07 | P2 | DONE | lessons.test.ts + e2e song-library.spec.ts đạt |
+| M12-T09 | Trò "Cầu vồng hai bàn tay" 7 chế độ (v2.35–v2.45, docs/rainbow-hands.md) | — | P1 | DONE | e2e rainbow-hands.spec.ts đạt; thử thật ở M9-T13, M10-T07 |
+| M12-T10 | Trang chủ mới: thẻ Hôm nay, lưới mục, hàng Nhập môn 5 bước (v2.46, v2.48) | — | P2 | DONE | e2e app.spec.ts đạt |
+| M12-T11 | Bài cá nhân `src/core/lessons/personal/` không commit / không deploy (v2.46) | M0-T07 | P3 | DONE | .gitignore + lessons.test.ts kiểm cả bài cá nhân |
+| M12-T12 | Chương 0 "Khám phá âm nhạc và đàn piano" + Công cụ Khám phá nốt (v2.47, docs/music-intro.md) | M7-T07 | P1 | DONE | e2e music-intro.spec.ts đạt; thử thật ở M9-T14 |
+
+## M13 – Chờ quyết định của chủ dự án
+
+| Mã | Tiêu đề | Phụ thuộc | Ưu tiên | Trạng thái | Nghiệm thu |
+|---|---|---|---|---|---|
+| M13-T01 | Hai giáo trình dẫn dắt hiện tên nốt Đô Rê Mi hay C4 / G4 (labelStyle 'letter') | — | P2 | BLOCKED | Chủ dự án chọn; đổi nhãn + e2e |
+| M13-T02 | Nghe duyệt hoà âm Happy Birthday bản Trung cấp / Nâng cao (docs/happy-birthday.md mục 5) | — | P2 | BLOCKED | Chủ dự án duyệt hoặc ghi chỗ cần sửa |
+| M13-T03 | Duyệt S1–S8 của Lối tắt thông minh (docs/smart-shortcuts.md) | M12-T02 | P3 | BLOCKED | Từng mục Approved / Rejected |
+| M13-T04 | Duyệt D12 chấm lượt chơi lại của AI Coach (docs/ai-coach/architecture.md) | M12-T01 | P3 | BLOCKED | Approved / Rejected |
+| M13-T05 | Duyệt 6 quyết định của "Đố bé nốt gì?" (docs/note-quiz.md) | M12-T07 | P3 | BLOCKED | Từng mục Approved / Rejected |
+
+## Nhật ký rà soát
+
+| Ngày | Mục | Thay đổi | Bằng chứng |
+|---|---|---|---|
+| 01/12/2026 | M7-T09 | IN_PROGRESS → TODO | Không có `getForTomatoHarvest`; cà chua chỉ dùng `suggestedTomatoDifficulty` (độ khó), CHƯA dùng tập nốt đã học (`curriculum/learnedNotes.ts`) |
+| 01/12/2026 | M7-T10, M7-T11 | IN_PROGRESS → TODO | Không có `getForFlappyNote` / `getForF1Racing`; màn Flappy / F1 không đọc nốt đã học; không phiên nào đang làm |
+| 01/12/2026 | M8-T01 | giữ TODO | README.md mục 7 vẫn ghi "chưa hỗ trợ … hai tay cùng lúc"; sơ đồ vẫn "(sau này: MIDIInputProvider)" |
+| 01/12/2026 | M8-T02 | giữ TODO | CLAUDE.md đã có "Khám phá nốt nhạc" (nằm trong core/curriculum, không có thư mục noteDiscovery); CHƯA có dòng cho core/tomatoHarvest |
+| 01/12/2026 | M8-T03 | giữ BLOCKED | App.tsx vẫn có AppVersionSide; người dùng chưa báo xoá |
+| 01/12/2026 | M9-T01…T10 | giữ BLOCKED | Chưa có bằng chứng thử trên iPad thật |
+| 01/12/2026 | M10-T01…T06 | giữ BLOCKED | Bảng tương thích docs/midi.md chưa có dòng ✅ phần cứng. Máy dev có cáp MIDI CH345 nhưng chưa chạy checklist |
+| 01/12/2026 | M11-T01…T06 | giữ nguyên | Chỉ có native/ios/MidiBridge.swift tham khảo, chưa có dự án Xcode |
+| 01/12/2026 | M8-T04/T05, M9-T11…T14, M10-T07…T09, M12, M13 | thêm mới | Theo git log 05/11–01/12 (v2.18–v2.48) và các mục "chờ duyệt" trong docs |
