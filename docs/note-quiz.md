@@ -83,10 +83,25 @@ hai quãng tám mở về phía còn chỗ (Sol lên Si5, Fa xuống Đô2, Alto
 
 ## Cài đặt (bảng ⚙ trên màn chơi)
 
-Chế độ · Khoá · Số đáp án 2/3/4/6 · Nốt cần học · Phạm vi (một / hai quãng tám) · Trường độ cần học · Số câu 5/10/15/20 ·
+Chế độ · Khoá · Số đáp án 2/3/4/6 · Nốt cần học · Phạm vi (một / hai quãng tám) · Trường độ cần học · Số câu 5/10/15/20 · ⚡ Tốc độ chơi + tốc độ cô đọc ·
 Cô tự đọc câu hỏi · 5 mục gợi ý (trên). Nút "Mặc định bé 4 tuổi": khoá Sol, Cao độ, 2 đáp án, Đô–Rê–Mi, 10 câu, cô tự đọc,
 gợi ý thông minh từ lần sai đầu.
-Đổi bất kỳ mục nào → lượt mới. Dòng ghim lối tắt nằm trong bảng (như mọi trò chơi).
+Đổi bất kỳ mục nào → lượt mới (trừ ⚡ Tốc độ, dưới). Dòng ghim lối tắt nằm trong bảng (như mọi trò chơi).
+
+### ⚡ Tốc độ (`config.ts` → `PACE_TIMING`, `VOICE_SPEEDS`)
+
+Cho bé đã quen muốn chơi nhanh hơn. Không phải giới hạn thời gian trả lời — chỉ rút ngắn nhịp SAU khi bé chạm đúng và lời cô.
+Đổi tốc độ giữa ván không tạo lượt mới, không tách kỷ lục (`quizRecordKey` không chứa tốc độ); luyện riêng dùng tốc độ của cài đặt chính.
+
+| Tốc độ chơi | Tiếng nốt đúng | Lời khen | Sang câu sau |
+| --- | --- | --- | --- |
+| Thong thả (mặc định) | 0,5 giây/phách, 0,3–2 giây (như bản đầu) | cô đọc | yên lặng 1,2 giây, ≥ 1,5 giây sau khi đúng |
+| Nhanh | 0,3 giây/phách, tối đa 1 giây | cô đọc | yên lặng 0,4 giây, ≥ 0,7 giây |
+| Rất nhanh | 0,2 giây/phách, tối đa 0,6 giây | KHÔNG đọc (chữ vẫn hiện) | yên lặng 0,15 giây, ≥ 0,45 giây |
+
+Câu cô phải chỉ đáp án vẫn đọc "… làm thêm một câu tương tự" ở mọi tốc độ.
+Tốc độ cô đọc: Chậm ×0,85 · Vừa ×1 · Nhanh ×1,2 · Rất nhanh ×1,4 — nhân với tốc độ chung (Cài đặt → Cô giáo), chỉ trong trò này
+(`VoiceCue.rateScale` → `cueRate`, giữ trong 0,5–2; mp3 thu sẵn đổi `playbackRate`, TTS đổi `rate`). Bản lưu cũ → Thong thả / Vừa.
 
 ## Giọng cô giáo
 

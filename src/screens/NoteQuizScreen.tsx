@@ -6,10 +6,16 @@ import {
   DEFAULT_QUIZ_SETTINGS,
   effectiveChoices,
   MODE_LABEL,
+  PACE_LABEL,
+  PACE_TIMING,
   QUESTION_COUNTS,
+  QUIZ_PACES,
   QUIZ_MODES,
   quizRecordKey,
   sanitizeQuizSettings,
+  toneSeconds,
+  VOICE_SPEED_LABEL,
+  VOICE_SPEEDS,
   type ClefChoice,
   type NoteQuizSettings,
 } from '../core/noteQuiz/config';
@@ -35,11 +41,8 @@ import { usePlayingNow } from '../store/playingStore';
 import { useSettings } from '../store/settingsStore';
 
 const CLEF_CHOICE_LABEL: Record<ClefChoice, string> = { ...CLEF_LABEL, mixed: 'Hỗn hợp' };
-/** Thời gian chờ thêm sau khi cô khen xong rồi mới sang câu sau (bé kịp nhìn tên nốt + giải thích). */
-const NEXT_AFTER_PRAISE_MS = 1200;
-
-/** Tiếng đàn của nốt đúng: dài theo trường độ (nhịp 120) để bé nghe được nốt tròn ngân dài, móc đôi ngắn. */
-const toneSeconds = (o: QuizOption) => Math.max(0.3, DURATION_BEATS[o.duration] * 0.5);
+/** Tiếng đàn của nốt đúng: dài theo trường độ để bé nghe được nốt tròn ngân dài, móc đôi ngắn (rút ngắn theo tốc độ chơi). */
+const toneOf = (o: QuizOption, pace: NoteQuizSettings['pace']) => toneSeconds(DURATION_BEATS[o.duration], pace);
 
 /** Tên + giải thích hiện SAU khi bé trả lời đúng. */
 function optionName(q: QuizQuestion, o: QuizOption): string {
@@ -88,7 +91,12 @@ export function NoteQuizScreen() {
   const [panelOpen, setPanelOpen] = useState(false);
   // Bài luyện riêng phần bé hay nhầm (cấu hình tạm, không lưu). Đổi cài đặt → bỏ.
   const [practice, setPractice] = useState<{ settings: NoteQuizSettings; label: string } | null>(null);
-  const active = practice?.settings ?? settings;
+  // Tốc độ chơi / cô đọc luôn theo cài đặt chính (kể cả lúc luyện riêng) và KHÔNG đổi ván → không tạo lượt mới.
+  const active = useMemo(
+    () => (practice ? { ...practice.settings, pace: settings.pace, voiceSpeed: settings.voiceSpeed } : settings),
+    [practice, settings],
+  );
+  const contentKey = JSON.stringify({ ...active, pace: null, voiceSpeed: null });
   const round = useMemo(
     () =>
       new NoteQuizRound(makeRound(active, Math.random, weightFor(dataRef.current.stats)), active, {
@@ -97,8 +105,8 @@ export function NoteQuizScreen() {
         prefer: (q) => preferFor(dataRef.current.stats, itemKeys(q)),
         makeSimilar: (q) => similarQuestion(q, active, Math.random),
       }),
-    // Lượt mới khi đổi cài đặt / Chơi lại / luyện riêng.
-    [active, run],
+    // Lượt mới khi đổi cài đặt nội dung / Chơi lại / luyện riêng.
+    [contentKey, run],
   );
   const state = useGameState(round);
   const q = state.question;
@@ -111,7 +119,10 @@ export function NoteQuizScreen() {
     setPractice(null);
     setData((d) => ({ ...d, settings: sanitizeQuizSettings({ ...d.settings, ...patch }) }));
   };
-  const say = (kind: 'question' | 'feedback' | 'end', text: string) => voiceTeacher.say(quizCue(kind, text));
+  // Chỉ đổi tốc độ: giữ ván đang chơi.
+  const updateSpeed = (patch: Partial<Pick<NoteQuizSettings, 'pace' | 'voiceSpeed'>>) =>
+    setData((d) => ({ ...d, settings: sanitizeQuizSettings({ ...d.settings, ...patch }) }));
+  const say = (kind: 'question' | 'feedback' | 'end', text: string) => voiceTeacher.say(quizCue(kind, text, active.voiceSpeed));
   const readQuestion = () => {
     if (!q) return;
     voiceTeacher.unlock();
@@ -125,22 +136,23 @@ export function NoteQuizScreen() {
     if (askKey && q && active.autoRead && !panelOpen) say('question', questionText(q));
   }, [askKey]);
 
-  // Trả lời đúng → sang câu sau khi cô khen xong (tiếng đàn → lời khen → chờ thêm chút). Bảng cài đặt mở → không tự sang.
+  // Trả lời đúng → sang câu sau khi cô khen xong (tiếng đàn → lời khen → chờ thêm chút, theo tốc độ chơi). Bảng cài đặt mở → không tự sang.
   useEffect(() => {
     if (state.status !== 'answered' || panelOpen) return;
+    const pace = PACE_TIMING[active.pace];
     const start = performance.now();
     let quietSince: number | null = null;
     const id = window.setInterval(() => {
       const now = performance.now();
       const busy = now < soundOutput.isPlayingUntil + 300 || voiceTeacher.getState().speaking;
       quietSince = busy ? null : (quietSince ?? now);
-      if ((now - start > 1500 && quietSince !== null && now - quietSince >= NEXT_AFTER_PRAISE_MS) || now - start > 12000) {
+      if ((now - start > pace.minAnsweredMs && quietSince !== null && now - quietSince >= pace.quietMs) || now - start > pace.maxWaitMs) {
         window.clearInterval(id);
         round.next();
       }
     }, 100);
     return () => window.clearInterval(id);
-  }, [state.status, state.index, round, panelOpen]);
+  }, [state.status, state.index, round, panelOpen, active.pace]);
 
   // Hết lượt → lưu kết quả + cô chúc mừng (một lần mỗi lượt).
   const [summary, setSummary] = useState<QuizSummary | null>(null);
@@ -161,15 +173,18 @@ export function NoteQuizScreen() {
     voiceTeacher.unlock();
     // Đã trả lời: chạm lại ô đúng → nghe lại tiếng nốt.
     if (state.status === 'answered' && i === q.answer) {
-      soundOutput.playNote(q.options[i].midi, toneSeconds(q.options[i]));
+      soundOutput.playNote(q.options[i].midi, toneOf(q.options[i], active.pace));
       return;
     }
     const outcome = round.answer(i, performance.now());
     if (outcome === 'correct') {
-      soundOutput.playNote(q.options[i].midi, toneSeconds(q.options[i]));
+      soundOutput.playNote(q.options[i].midi, toneOf(q.options[i], active.pace));
       const result = round.getState().results[round.getState().results.length - 1];
-      // Cô đã phải chỉ đáp án → làm thêm một câu tương tự.
-      say('feedback', result.revealed && !result.followUp ? `${praiseText(q)} ${SIMILAR_TEXT}` : praiseText(q));
+      // Cô đã phải chỉ đáp án → làm thêm một câu tương tự (luôn nói, kể cả Rất nhanh).
+      // Rất nhanh: không đọc lời khen (chữ vẫn hiện) → sang câu ngay sau tiếng đàn.
+      if (result.revealed && !result.followUp) say('feedback', `${praiseText(q)} ${SIMILAR_TEXT}`);
+      else if (PACE_TIMING[active.pace].praiseVoice) say('feedback', praiseText(q));
+      else voiceTeacher.interrupt();
       setData((d) => ({ ...d, stats: recordQuestion(d.stats, q, result) }));
     } else if (outcome === 'wrong') {
       const hint = round.getState().hint;
@@ -232,6 +247,7 @@ export function NoteQuizScreen() {
           <p className="truncate text-sm text-slate-500 dark:text-slate-400" data-testid="nq-subtitle">
             {practice ? `🎯 Luyện riêng: ${practice.label} · ` : ''}
             {MODE_LABEL[active.mode]} · {CLEF_CHOICE_LABEL[active.clef]} · {effectiveChoices(active)} đáp án
+            {active.pace !== 'normal' ? ` · ⚡ ${PACE_LABEL[active.pace]}` : ''}
           </p>
         </div>
         <div className="flex items-center gap-3 text-lg font-bold tabular-nums">
@@ -419,6 +435,7 @@ export function NoteQuizScreen() {
       {panelOpen && (
         <SettingsPanel
           settings={settings}
+          updateSpeed={updateSpeed}
           weak={weak}
           totals={data.stats.totals}
           onPractice={startPractice}
@@ -505,10 +522,12 @@ function SettingsPanel({
   totals,
   onPractice,
   update,
+  updateSpeed,
   onResetStats,
   onClose,
 }: {
   settings: NoteQuizSettings;
+  updateSpeed: (p: Partial<Pick<NoteQuizSettings, 'pace' | 'voiceSpeed'>>) => void;
   weak: WeakItem[];
   totals: QuizStats['totals'];
   onPractice: (w: WeakItem) => void;
@@ -544,7 +563,7 @@ function SettingsPanel({
           </Button>
         </header>
         <PinShortcutButton variant="row" target={{ type: 'game', id: 'note-quiz' }} />
-        <p className="text-sm text-slate-500 dark:text-slate-400">Đổi bất kỳ mục nào → bắt đầu lượt mới. Không giới hạn thời gian trả lời.</p>
+        <p className="text-sm text-slate-500 dark:text-slate-400">Đổi bất kỳ mục nào (trừ Tốc độ) → bắt đầu lượt mới. Không giới hạn thời gian trả lời.</p>
 
         <div className="grid gap-4 md:grid-cols-2">
           <div className="grid content-start gap-2">
@@ -570,6 +589,29 @@ function SettingsPanel({
             {settings.mode === 'duration' && settings.choices === 6 && <p className="text-sm text-amber-700 dark:text-amber-300">Chế độ Trường độ chỉ có 5 hình trường độ → dùng 5 ô.</p>}
             <h3 className="text-lg font-bold">Số câu mỗi lượt</h3>
             <Segmented value={String(settings.questions)} onChange={(v) => update({ questions: Number(v) })} options={QUESTION_COUNTS.map((c) => ({ value: String(c), label: `${c}` }))} />
+            <h3 className="text-lg font-bold">⚡ Tốc độ</h3>
+            <div className="grid gap-2 rounded-2xl bg-sky-50 px-3 py-2 dark:bg-slate-700/60" data-testid="nq-speed">
+              <div className="flex min-h-12 flex-wrap items-center justify-between gap-2">
+                <span>Tốc độ chơi</span>
+                <Segmented value={settings.pace} onChange={(pace) => updateSpeed({ pace })} options={QUIZ_PACES.map((p) => ({ value: p, label: PACE_LABEL[p] }))} />
+              </div>
+              <div className="flex min-h-12 flex-wrap items-center justify-between gap-2">
+                <span>Tốc độ cô đọc</span>
+                <Segmented
+                  value={String(settings.voiceSpeed)}
+                  onChange={(v) => updateSpeed({ voiceSpeed: Number(v) })}
+                  options={VOICE_SPEEDS.map((v) => ({ value: String(v), label: VOICE_SPEED_LABEL[v] }))}
+                />
+              </div>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                {settings.pace === 'normal'
+                  ? 'Thong thả: nốt ngân đủ dài, cô khen xong chờ bé nhìn tên nốt rồi mới sang câu.'
+                  : settings.pace === 'fast'
+                    ? 'Nhanh: tiếng nốt ngắn hơn, cô khen xong sang câu ngay.'
+                    : 'Rất nhanh: cô không đọc lời khen (vẫn hiện chữ), sang câu ngay sau tiếng nốt.'}{' '}
+                Tốc độ cô đọc nhân với tốc độ chung ở Cài đặt → Cô giáo. Đổi tốc độ không bắt đầu lượt mới.
+              </p>
+            </div>
           </div>
           <div className="grid content-start gap-2">
             <h3 className="text-lg font-bold">Nốt cần học</h3>

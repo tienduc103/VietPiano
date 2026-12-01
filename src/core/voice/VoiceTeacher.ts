@@ -50,6 +50,12 @@ export interface VoiceTeacherDeps {
   quietUntil?: () => number;
 }
 
+/** Tốc độ đọc của một câu: tốc độ chung × `rateScale` của câu, giữ trong 0.5–2 (giới hạn của TTS / playbackRate). */
+export function cueRate(rate: number, cue: Pick<VoiceCue, 'rateScale'>): number {
+  const scale = cue.rateScale && Number.isFinite(cue.rateScale) && cue.rateScale > 0 ? cue.rateScale : 1;
+  return Math.round(Math.min(2, Math.max(0.5, rate * scale)) * 100) / 100;
+}
+
 export const priorityOf = (c: VoiceCue) => c.priority ?? DEFAULT_PRIORITY[c.trigger];
 const idOf = (c: VoiceCue) => c.id ?? c.trigger;
 
@@ -179,7 +185,7 @@ export class VoiceTeacher {
       return;
     }
     this.lastSpoken.set(idOf(cue), now);
-    const handle = this.deps.speaker.speak({ text: cue.voiceText ?? cue.instructionText, audioAsset: cue.audioAsset }, this.state.rate);
+    const handle = this.deps.speaker.speak({ text: cue.voiceText ?? cue.instructionText, audioAsset: cue.audioAsset }, cueRate(this.state.rate, cue));
     const current = { entry, handle };
     this.current = handle ? current : null;
     this.setState({ ...shown, speaking: !!handle, silent: !handle });

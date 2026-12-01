@@ -204,7 +204,8 @@ src/core/            ← logic thuần TypeScript, KHÔNG import React; mọi th
                              điểm 10/5 không trừ, luôn ≥ 1 sao, câu tương tự sau khi cô chỉ đáp án); `hints.ts` cô gợi ý thông minh 4 bậc (lời → khuông minh hoạ
                              tô dòng / khe theo khoá + hình mẫu trường độ `components/noteQuiz/HintVisuals` → cất bớt ô sai → chỉ đáp án), theo nguyên nhân sai;
                              `tracker.ts` theo dõi lỗi theo quy tắc (cặp hay nhầm, loại lỗi, mức hỗ trợ, `supportFor` / `preferFor`, bài luyện riêng `practiceFor`);
-                             `voice.ts` câu cố định → `npm run voice`; `storage.ts` localStorage `vietpiano.note-quiz.v1` theo hồ sơ. Không nghe nốt (chỉ chạm)
+                             `voice.ts` câu cố định → `npm run voice`; `config.ts` cả ⚡ tốc độ chơi `PACE_TIMING` + tốc độ cô đọc (`VoiceCue.rateScale`), đổi không tạo ván mới;
+                             `storage.ts` localStorage `vietpiano.note-quiz.v1` theo hồ sơ. Không nghe nốt (chỉ chạm)
   soundExplore/            "Khám phá âm thanh — Cao độ và Trường độ" (bé 4–6 tuổi, bài nhập môn của "Làm quen từng nốt"; `screens/SoundExploreScreen`,
                              route `sound-explore`, `?screen=sound-explore`, thẻ đầu màn `supplement`; chi tiết + nghiệm thu: docs/sound-explore.md).
                              `config.ts` ngưỡng trò chơi (ngắn 150–700 ms, dài ≥ 1500 ms, vùng thấp ≤ La3 / cao ≥ Đô5) + 3 mức, cấu hình theo hồ sơ;

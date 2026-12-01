@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CHOICE_COUNTS, CLEF_CHOICES, DEFAULT_QUIZ_SETTINGS, effectiveChoices, QUIZ_MODES, sanitizeQuizSettings, type NoteQuizSettings } from './config';
+import { CHOICE_COUNTS, CLEF_CHOICES, DEFAULT_QUIZ_SETTINGS, effectiveChoices, PACE_TIMING, QUIZ_MODES, QUIZ_PACES, quizRecordKey, sanitizeQuizSettings, toneSeconds, type NoteQuizSettings } from './config';
 import { makeQuestion, makeRound, matches, seededRandom, type QuizQuestion } from './questions';
 import { clefPitches, LETTERS, QUIZ_DURATIONS, type QuizClef } from './staff';
 
@@ -124,5 +124,31 @@ describe('cài đặt', () => {
     expect(sanitizeQuizSettings(null)).toEqual(DEFAULT_QUIZ_SETTINGS);
     expect(sanitizeQuizSettings({ mode: 'x', clef: 'soprano', choices: 5, letters: [], durations: ['zz'], questions: 7 })).toEqual(DEFAULT_QUIZ_SETTINGS);
     expect(sanitizeQuizSettings({ ...DEFAULT_QUIZ_SETTINGS, clef: 'tenor', letters: ['G', 'C'], octaves: 2 })).toMatchObject({ clef: 'tenor', letters: ['C', 'G'], octaves: 2 });
+  });
+
+  it('tốc độ chơi + tốc độ cô đọc: bản lưu cũ → Thong thả / Vừa; giá trị lạ → mặc định', () => {
+    expect(DEFAULT_QUIZ_SETTINGS).toMatchObject({ pace: 'normal', voiceSpeed: 1 });
+    const { pace: _p, voiceSpeed: _v, ...old } = DEFAULT_QUIZ_SETTINGS;
+    expect(sanitizeQuizSettings(old)).toMatchObject({ pace: 'normal', voiceSpeed: 1 });
+    expect(sanitizeQuizSettings({ pace: 'turbo', voiceSpeed: 1.4 })).toMatchObject({ pace: 'turbo', voiceSpeed: 1.4 });
+    expect(sanitizeQuizSettings({ pace: 'warp', voiceSpeed: 3 })).toMatchObject({ pace: 'normal', voiceSpeed: 1 });
+  });
+
+  it('tốc độ không đổi nội dung ván → cùng kỷ lục', () => {
+    expect(quizRecordKey({ ...DEFAULT_QUIZ_SETTINGS, pace: 'turbo', voiceSpeed: 1.4 })).toBe(quizRecordKey(DEFAULT_QUIZ_SETTINGS));
+  });
+
+  it('tiếng đàn: Thong thả như cũ (0,5 giây/phách), càng nhanh càng ngắn, nhịp chờ giảm dần', () => {
+    expect(toneSeconds(4, 'normal')).toBe(2);
+    expect(toneSeconds(0.25, 'normal')).toBe(0.3);
+    expect(toneSeconds(4, 'fast')).toBe(1);
+    expect(toneSeconds(4, 'turbo')).toBe(0.6);
+    for (let i = 1; i < QUIZ_PACES.length; i++) {
+      const [a, b] = [PACE_TIMING[QUIZ_PACES[i - 1]], PACE_TIMING[QUIZ_PACES[i]]];
+      expect(b.quietMs).toBeLessThan(a.quietMs);
+      expect(b.minAnsweredMs).toBeLessThan(a.minAnsweredMs);
+      for (const beats of [4, 2, 1, 0.5, 0.25]) expect(toneSeconds(beats, QUIZ_PACES[i])).toBeLessThanOrEqual(toneSeconds(beats, QUIZ_PACES[i - 1]));
+    }
+    expect(PACE_TIMING.turbo.praiseVoice).toBe(false);
   });
 });

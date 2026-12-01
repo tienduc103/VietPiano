@@ -16,6 +16,45 @@ export type ChoiceCount = 2 | 3 | 4 | 6;
 export const CHOICE_COUNTS: readonly ChoiceCount[] = [2, 3, 4, 6];
 export const QUESTION_COUNTS: readonly number[] = [5, 10, 15, 20];
 
+/**
+ * Tốc độ chơi: nhịp sau khi bé chạm đúng (tiếng đàn của nốt → lời khen → sang câu sau). Không phải giới hạn thời gian
+ * trả lời — bé vẫn nghĩ bao lâu cũng được. Rất nhanh: cô không đọc lời khen (vẫn hiện chữ + tiếng đàn) để sang câu ngay.
+ */
+export type QuizPace = 'normal' | 'fast' | 'turbo';
+export const QUIZ_PACES: readonly QuizPace[] = ['normal', 'fast', 'turbo'];
+export const PACE_LABEL: Record<QuizPace, string> = { normal: 'Thong thả', fast: 'Nhanh', turbo: 'Rất nhanh' };
+
+export interface PaceTiming {
+  /** Tiếng đàn của nốt đúng: giây mỗi phách, tối thiểu / tối đa (giây). */
+  toneSecPerBeat: number;
+  toneMin: number;
+  toneMax: number;
+  /** Cô đọc lời khen bằng giọng. */
+  praiseVoice: boolean;
+  /** Sang câu sau khi đã yên lặng (hết tiếng đàn + lời cô) chừng này ms, và không sớm hơn `minAnsweredMs` kể từ lúc đúng. */
+  quietMs: number;
+  minAnsweredMs: number;
+  /** Chờ tối đa (ms) phòng khi giọng đọc không báo xong. */
+  maxWaitMs: number;
+}
+
+export const PACE_TIMING: Record<QuizPace, PaceTiming> = {
+  // Như bản đầu: nốt tròn ngân 2 giây, cô khen xong chờ thêm 1,2 giây cho bé nhìn tên nốt + giải thích.
+  normal: { toneSecPerBeat: 0.5, toneMin: 0.3, toneMax: 2, praiseVoice: true, quietMs: 1200, minAnsweredMs: 1500, maxWaitMs: 12000 },
+  fast: { toneSecPerBeat: 0.3, toneMin: 0.25, toneMax: 1, praiseVoice: true, quietMs: 400, minAnsweredMs: 700, maxWaitMs: 8000 },
+  turbo: { toneSecPerBeat: 0.2, toneMin: 0.2, toneMax: 0.6, praiseVoice: false, quietMs: 150, minAnsweredMs: 450, maxWaitMs: 3000 },
+};
+
+/** Thời lượng tiếng đàn (giây) của nốt có `beats` phách ở tốc độ chơi `pace`. */
+export function toneSeconds(beats: number, pace: QuizPace): number {
+  const t = PACE_TIMING[pace];
+  return Math.min(t.toneMax, Math.max(t.toneMin, beats * t.toneSecPerBeat));
+}
+
+/** Tốc độ cô đọc: nhân với tốc độ đọc chung (Cài đặt → Cô giáo), chỉ trong trò này. */
+export const VOICE_SPEEDS: readonly number[] = [0.85, 1, 1.2, 1.4];
+export const VOICE_SPEED_LABEL: Record<number, string> = { 0.85: 'Chậm', 1: 'Vừa', 1.2: 'Nhanh', 1.4: 'Rất nhanh' };
+
 export interface NoteQuizSettings {
   mode: QuizMode;
   clef: ClefChoice;
@@ -39,6 +78,10 @@ export interface NoteQuizSettings {
   maxSupport: boolean;
   /** Cô tự đọc câu hỏi khi hiện câu mới (tắt: bấm 🔊 để nghe). */
   autoRead: boolean;
+  /** Tốc độ chơi (nhịp sau khi trả lời đúng). */
+  pace: QuizPace;
+  /** Tốc độ cô đọc (× tốc độ đọc chung), một trong `VOICE_SPEEDS`. */
+  voiceSpeed: number;
 }
 
 /**
@@ -59,6 +102,8 @@ export const DEFAULT_QUIZ_SETTINGS: NoteQuizSettings = {
   hintVisual: true,
   maxSupport: false,
   autoRead: true,
+  pace: 'normal',
+  voiceSpeed: 1,
 };
 
 export function sanitizeQuizSettings(raw: unknown): NoteQuizSettings {
@@ -83,6 +128,8 @@ export function sanitizeQuizSettings(raw: unknown): NoteQuizSettings {
     hintVisual: typeof s.hintVisual === 'boolean' ? s.hintVisual : d.hintVisual,
     maxSupport: typeof s.maxSupport === 'boolean' ? s.maxSupport : d.maxSupport,
     autoRead: typeof s.autoRead === 'boolean' ? s.autoRead : d.autoRead,
+    pace: pick(QUIZ_PACES, s.pace, d.pace),
+    voiceSpeed: pick(VOICE_SPEEDS, s.voiceSpeed, d.voiceSpeed),
   };
 }
 

@@ -34,9 +34,10 @@ export function endText(stars: number): string {
   return stars >= 3 ? QUIZ_SAY.end3 : stars === 2 ? QUIZ_SAY.end2 : QUIZ_SAY.end1;
 }
 
-/** Câu hỏi: ưu tiên 3. Khen / nhắc khi bé chạm: ưu tiên 4 → ngắt câu hỏi đang đọc dở. Không cooldown (bé có thể sai liên tiếp). */
-export function quizCue(kind: 'question' | 'feedback' | 'end', text: string): VoiceCue {
+/** `rateScale`: tốc độ cô đọc của trò (`NoteQuizSettings.voiceSpeed`). Câu hỏi: ưu tiên 3. Khen / nhắc khi bé chạm: ưu tiên 4 → ngắt câu hỏi đang đọc dở. Không cooldown (bé có thể sai liên tiếp). */
+export function quizCue(kind: 'question' | 'feedback' | 'end', text: string, rateScale = 1): VoiceCue {
   return {
+    rateScale,
     id: `nq-${kind}`,
     trigger: kind === 'question' ? 'step_start' : kind === 'end' ? 'lesson_complete' : 'note_correct',
     instructionText: text,

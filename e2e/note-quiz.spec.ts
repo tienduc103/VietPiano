@@ -246,3 +246,44 @@ test('cài đặt mở trên màn chơi; đổi khoá → lượt mới; lưu th
   await page.getByTestId('nq-settings-done').click();
   await expect(page.getByTestId('nq-subtitle')).toHaveText('Cao độ · Khoá Sol · 2 đáp án');
 });
+
+test('⚡ Tốc độ: đổi giữa ván không tạo lượt mới; Rất nhanh tự sang câu ngay; cô đọc nhanh hơn (playbackRate)', async ({ page }) => {
+  await seed(page, { mode: 'pitch', clef: 'treble', choices: 2, letters: ['C', 'D', 'E'], octaves: 1, durations: ['w'], questions: 5, autoRead: true });
+  await page.addInitScript(() => {
+    const w = window as unknown as { __voiceRates: number[] };
+    w.__voiceRates = [];
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function (this: HTMLMediaElement) {
+      if (/\/voice\/vi\/[0-9a-f]+\.mp3$/.test(this.src)) w.__voiceRates.push(this.playbackRate);
+      return play.call(this);
+    };
+  });
+  const lastRate = () => page.evaluate(() => (window as unknown as { __voiceRates: number[] }).__voiceRates.at(-1) ?? 0);
+  await page.goto('/?screen=note-quiz');
+  await startQuiz(page);
+  await expect.poll(lastRate).toBeGreaterThan(0);
+  const normalRate = await lastRate();
+
+  await page.getByTestId('nq-settings').click();
+  const speed = page.getByTestId('nq-speed');
+  await speed.getByRole('button', { name: 'Rất nhanh' }).first().click(); // Tốc độ chơi
+  await speed.getByRole('button', { name: 'Rất nhanh' }).last().click(); // Tốc độ cô đọc
+  await page.getByTestId('nq-settings-done').click();
+  // Vẫn là ván cũ, câu 1.
+  await expect(game(page)).toHaveAttribute('data-status', 'asking');
+  await expect(game(page)).toHaveAttribute('data-index', '0');
+  await expect(page.getByTestId('nq-subtitle')).toContainText('⚡ Rất nhanh');
+  // Đóng bảng → cô đọc lại câu hỏi, nhanh hơn ×1,4.
+  await expect.poll(lastRate).toBeCloseTo(Math.min(2, normalRate * 1.4), 2);
+
+  // Rất nhanh: nốt tròn chỉ ngân 0,6 giây, không có lời khen → tự sang câu sau rất nhanh (Thong thả ≥ 3 giây).
+  const answer = await game(page).getAttribute('data-answer');
+  const t0 = Date.now();
+  await options(page).nth(Number(answer)).click();
+  await expect(game(page)).toHaveAttribute('data-index', '1', { timeout: 2500 });
+  expect(Date.now() - t0).toBeLessThan(2500);
+
+  // Lưu theo hồ sơ (`seed` ghi lại cài đặt mỗi lần tải trang → đọc thẳng localStorage).
+  const saved = await page.evaluate((id) => JSON.parse(localStorage.getItem('vietpiano.note-quiz.v1') ?? '{}')[id]?.settings, PROFILE.id);
+  expect(saved).toMatchObject({ pace: 'turbo', voiceSpeed: 1.4 });
+});
