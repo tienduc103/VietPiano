@@ -108,8 +108,8 @@ function totalBeats(lesson: Lesson): number {
 }
 
 /**
- * Các bước giai điệu: mỗi nốt tay phải một bước. Dấu lặng (vd 4 ô dạo đầu chỉ có tay trái) KHÔNG là bước —
- * Wait Mode không chờ dấu lặng; bước trước dấu lặng kéo dài tới bước kế (Theo nhịp giữ đúng phách).
+ * Các bước giai điệu: mỗi lần nhấn phím là một bước. Dấu lặng và phần ngân sau dấu nối
+ * kéo dài bước trước tới bước kế (Theo nhịp giữ đúng phách).
  */
 function melodySteps(lesson: Lesson): TrackStep[] {
   let beat = 0;
@@ -117,7 +117,7 @@ function melodySteps(lesson: Lesson): TrackStep[] {
   lesson.notes.forEach((n, i) => {
     const start = beat;
     beat += DURATION_BEATS[n.duration];
-    if (n.rest) return;
+    if (n.rest || lesson.notes[i - 1]?.tie) return;
     steps.push({ midis: [n.midi], pitches: [n.pitch], fingers: [n.finger], startBeat: start, beats: DURATION_BEATS[n.duration], scoreIndex: i });
   });
   if (steps.length < lesson.notes.length) spanToNextStep(lesson, steps);

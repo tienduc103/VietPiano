@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { lessonManager } from '../core/lessons/LessonManager';
-import { CLEF_LABEL, HAND_LABEL, type Lesson } from '../core/lessons/types';
+import { CLEF_LABEL, HAND_LABEL, melodyNoteCount, type Lesson } from '../core/lessons/types';
 import { computeTotals, type LessonProgress } from '../core/storage/ProgressStorage';
 import { useApp } from '../store/appStore';
 import { Button, Icon, formatDuration } from './ui';
@@ -184,7 +184,7 @@ export function LessonCard({
           <span className="rounded-md bg-indigo-50 px-1.5 py-0.5 font-medium text-indigo-700 ring-1 ring-indigo-200/60 dark:bg-indigo-950/80 dark:text-indigo-200 dark:ring-indigo-800/60">
             {CLEF_LABEL[lesson.clef]}
           </span>
-          <span>{lesson.notes.length} nốt</span>
+          <span>{melodyNoteCount(lesson.notes)} nốt</span>
           <span>{HAND_LABEL[lesson.hand]}</span>
           <span className="ml-auto text-amber-500" aria-label={`Độ khó ${lesson.difficulty}`}>
             {'●'.repeat(lesson.difficulty)}

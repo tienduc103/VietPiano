@@ -24,6 +24,8 @@ export function sliceLesson(lesson: Lesson, from: number, to: number): Lesson {
   if (a < 0 || b >= melody.length || b < a) throw new Error(`Đoạn ô ${from}–${to} không có trong bài`);
   const firstNote = melody.slice(0, a).reduce((n, m) => n + m.items.length, 0);
   const notes = melody.slice(a, b + 1).flatMap((m) => m.items);
+  const end = notes[notes.length - 1];
+  if (end?.tie) notes[notes.length - 1] = { ...end, tie: false };
   const lastNote = firstNote + notes.length - 1;
   const inRange = (i: number) => i >= firstNote && i <= lastNote;
   const keepsPickup = a === 0 && !!lesson.pickup;

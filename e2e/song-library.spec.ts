@@ -20,8 +20,8 @@ test('bấm chữ "Bài hát" mở trang Thư viện bài hát; lọc, tìm, qua
   await page.getByTestId('open-song-library').click();
   await expect(page.getByRole('heading', { name: 'Thư viện bài hát' })).toBeVisible();
   await expect(page.locator('[data-testid^="lesson-rep-"]')).toHaveCount(50);
-  // 37 bài hát + 3 bản phối Happy Birthday (Cơ bản / Trung cấp / Nâng cao).
-  await expect(page.locator('[data-testid^="lesson-song-"]')).toHaveCount(40);
+  // 38 bài hát + 3 bản phối Happy Birthday (Cơ bản / Trung cấp / Nâng cao).
+  await expect(page.locator('[data-testid^="lesson-song-"]')).toHaveCount(41);
 
   await page.getByTestId('song-filter-single').click();
   await expect(page.locator('[data-testid^="lesson-rep-"]')).toHaveCount(0);
@@ -60,6 +60,19 @@ test('cả 50 bài khuông đôi vẽ được khuông đôi kèm ký hiệu ped
     await expect(page.getByTestId('song-library')).toBeVisible();
   }
   expect(errors).toEqual([]);
+});
+
+test('Long, long Ago có trong thư viện công khai và kết thúc bằng một lần nhấn Đô', async ({ page }) => {
+  await page.goto('/?screen=song-library');
+  await page.getByTestId('song-search').fill('Long, long Ago');
+  await page.getByTestId('lesson-song-long-long-ago').click();
+  await expect(page.getByTestId('progress-text')).toHaveText('0/35');
+  const bars = ['aas', 'ddf', 'ghg', 'd', 'gfd', 's', 'fds', 'a', 'aas', 'ddf', 'ghg', 'd', 'gfd', 'sds', 'a'];
+  for (const key of bars.join('')) {
+    await page.keyboard.press(key);
+    await page.waitForTimeout(140);
+  }
+  await expect(page.getByRole('dialog', { name: 'Kết quả' })).toContainText('100%');
 });
 
 test('không có đàn MIDI: pedal "không đo", không tính điểm', async ({ page }) => {

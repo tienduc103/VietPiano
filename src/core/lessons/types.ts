@@ -58,10 +58,7 @@ export interface LessonNote {
   hand?: Hand;
   /** Nối (dấu nối) sang nốt ngay sau — cùng cao độ, kêu một lần (giai điệu tự tạo: nốt vắt qua vạch nhịp). */
   tie?: boolean;
-  /**
-   * Dấu lặng (ký hiệu "R", `pitch` = "R", `midi` = -1). Chỉ dùng ở bài tiết tấu của giáo trình
-   * (chấm bằng PerformanceTracker); bài thư viện không có dấu lặng vì PracticeEngine chờ từng nốt.
-   */
+  /** Dấu lặng (ký hiệu "R", `pitch` = "R", `midi` = -1), giữ phách trên khuông nhưng không chờ nhấn phím. */
   rest?: boolean;
 }
 
@@ -163,6 +160,11 @@ export interface Lesson {
   tempo?: number;
   /** Màu chữ đánh dấu tên bài khác biệt trong thư viện (lớp Tailwind hoặc mã màu CSS). */
   titleColor?: string;
+}
+
+/** Số lần nhấn phím của dòng giai điệu, bỏ dấu lặng và phần ngân của nốt nối. */
+export function melodyNoteCount(notes: readonly LessonNote[]): number {
+  return notes.filter((note, i) => !note.rest && !notes[i - 1]?.tie).length;
 }
 
 /** Tay chơi một nốt của bài. */

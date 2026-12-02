@@ -5,6 +5,11 @@ RULESET: VADS 1.1 @ vads-v1.1 (7d6d2cb23d3b) + UIUX: chưa khai báo + QA: chưa
 
 Phiên mới: đọc file này + `CLAUDE.md` + `docs/architecture.md` là đủ để tiếp tục, không cần lịch sử trò chuyện.
 
+## Quyết định D-33 (02/12/2026, Approved → Implemented)
+
+- Chủ dự án xác nhận có quyền đăng bản chép “Long, long Ago” từ PPS Music, trang 15, và duyệt phát hành bài trên GitHub Pages.
+- Bản phát hành đưa bài vào thư viện chung, hỗ trợ dấu nối ở nốt Đô cuối và lấy gốc từ `origin/main`. Phạm vi duyệt là bài này và phần mã cần để luyện, phát và xuất đúng bản chép.
+
 ## 000. Quyết định D-31 (01/12/2026, Verified)
 
 - Phát hành `v2.47.261201.162354` (`d7304af`, có tag) = v2.46 + Chương 0 / Công cụ Khám phá nốt; deploy GitHub Pages run 46616061800 thành công.

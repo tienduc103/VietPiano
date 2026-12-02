@@ -15,10 +15,10 @@
  * Đủ ký hiệu như khuông màn Luyện tập: số ngón, ký hiệu hợp âm, chữ đánh dấu đoạn, sắc thái + hình nêm, pedal;
  * thêm nhịp độ gợi ý (♩ = …) đầu bài như bản in.
  */
-import { CanvasContext, type Beam, type Stave, type StaveNote, type Voice } from 'vexflow/bravura';
+import { CanvasContext, StaveTie, type Beam, type Stave, type StaveNote, type Voice } from 'vexflow/bravura';
 import { pedalRanges } from '../curriculum/piece';
 import { splitMeasures, type Measure } from '../lessons/notation';
-import { CLEF_LABEL, DURATION_BEATS, HAND_LABEL, measureLength, sectionAt, type AccompanimentNote, type Lesson, type LessonNote } from '../lessons/types';
+import { CLEF_LABEL, DURATION_BEATS, HAND_LABEL, measureLength, melodyNoteCount, sectionAt, type AccompanimentNote, type Lesson, type LessonNote } from '../lessons/types';
 import { displayChordSymbol } from '../music/chordSymbols';
 import type { DynamicMark } from '../music/dynamics';
 import { keySignatureName } from '../music/keySignature';
@@ -236,6 +236,7 @@ interface SheetSystem {
   measures: SheetMeasure[];
   ink: InkList;
   dynamics: DynamicsPlan;
+  ties: StaveTie[];
   /** y dời khi vẽ: toạ độ trên ảnh = toạ độ của dòng + offset. */
   offset: number;
 }
@@ -457,7 +458,7 @@ function buildSystem(ctx2d: CanvasRenderingContext2D, data: SheetData, line: Sys
       dynamics = planDynamics(ctx2d, lesson, measures, dynamicAt);
     }
   }
-  return { index: si, measures, ink: new InkList(ctx2d), dynamics, offset: 0 };
+  return { index: si, measures, ink: new InkList(ctx2d), dynamics, ties: [], offset: 0 };
 }
 
 /** Dựng toàn bộ tờ nhạc: các dòng đã xếp chỗ + chiều cao ảnh + chân trang. */
@@ -490,6 +491,18 @@ function layoutSheet(ctx2d: CanvasRenderingContext2D, lesson: Lesson, opts: Scor
   for (const system of systems) {
     for (const measure of system.measures) measure.played.forEach((note, k) => (refs[measure.firstNote + k] = { system, note }));
   }
+  lesson.notes.forEach((note, i) => {
+    const last = refs[i + 1];
+    if (!note.tie || !last) return;
+    const first = refs[i];
+    const indexes = { firstIndexes: [0], lastIndexes: [0] };
+    if (first.system === last.system) {
+      first.system.ties.push(new StaveTie({ firstNote: first.note, lastNote: last.note, ...indexes }));
+    } else {
+      first.system.ties.push(new StaveTie({ firstNote: first.note, ...indexes }));
+      last.system.ties.push(new StaveTie({ lastNote: last.note, ...indexes }));
+    }
+  });
   const clefs = lessonClefs(lesson);
   const hasFingers = lesson.notes.some((n) => n.finger || n.harmony?.some((h) => h.finger));
   /** Đỉnh phần đã vẽ phía trên từng nốt (đặt ký hiệu hợp âm không đè số ngón / nốt cao). */
@@ -730,7 +743,7 @@ export function renderScoreSheet(canvas: HTMLCanvasElement, lesson: Lesson, opts
     lesson.keySignature ? keySignatureName(lesson.keySignature) : null,
     `Nhịp ${lesson.timeSignature.join('/')}`,
     HAND_LABEL[lesson.hand],
-    `${lesson.notes.length} nốt`,
+    `${melodyNoteCount(lesson.notes)} nốt`,
   ].filter(Boolean);
   drawInk(ctx2d, [
     { kind: 'text', text: lesson.title, x: SHEET_WIDTH / 2, y: TITLE_Y, font: FONTS.title, color: INK, align: 'center', baseline: 'alphabetic' },
@@ -746,6 +759,7 @@ export function renderScoreSheet(canvas: HTMLCanvasElement, lesson: Lesson, opts
     ctx.setFillStyle(INK);
     ctx.setStrokeStyle(INK);
     system.measures.forEach((m, k) => drawMeasure(ctx, m.staves, m.voices, m.beams, { first: k === 0, last: m.index === measureCount - 1 }));
+    system.ties.forEach((tie) => tie.setContext(ctx).draw());
     drawInk(ctx2d, system.ink.items);
     ctx2d.restore();
   }

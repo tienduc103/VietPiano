@@ -41,8 +41,8 @@ export function performancePlan(lesson: Lesson, hand: PracticeHand, singleNotesO
   if (hand !== 'left') {
     timeline.forEach((t, i) => {
       const n = lesson.notes[i];
-      if (t.midiNote === null) return;
-      const base = { startBeat: t.startBeat, durationBeats: t.durationBeats, hand: t.hand, scoreIndex: i, measure: measureOf(t.startBeat), ...(t.dynamic ? { dynamic: t.dynamic } : {}) };
+      if (t.midiNote === null || t.tiedFromPrevious) return;
+      const base = { startBeat: t.startBeat, durationBeats: t.soundingDurationBeats ?? t.durationBeats, hand: t.hand, scoreIndex: i, measure: measureOf(t.startBeat), ...(t.dynamic ? { dynamic: t.dynamic } : {}) };
       out.push({ ...base, midi: t.midiNote, pitch: n.pitch, kind: 'melody' });
       if (!singleNotesOnly) for (const h of n.harmony ?? []) out.push({ ...base, midi: h.midi, pitch: h.pitch, kind: 'harmony' });
     });

@@ -1,12 +1,14 @@
-import { pedalRanges } from '../curriculum/piece';
-import { hasHandChoice } from '../practice/handPractice';
+import { referenceFromLesson } from '../coach/reference/fromLesson';
+import { pedalRanges, soundingNotes } from '../curriculum/piece';
+import { hasHandChoice, practiceTrack } from '../practice/handPractice';
+import { performancePlan } from '../practice/performPlan';
 import { DEFAULT_PRACTICE_CONFIG, PracticeEngine } from '../practice/PracticeEngine';
 import { describe, expect, it } from 'vitest';
 import { LESSONS } from './library';
 import { parseAccompaniment, parseNotes, splitMeasures } from './notation';
 import { lessonManager } from './LessonManager';
 import { buildAccompaniment } from './repertoire';
-import { accompanimentByNote, DURATION_BEATS, fingerText, isAccompanimentMidi, measureLength, sectionAt, type Hand, type Lesson } from './types';
+import { accompanimentByNote, DURATION_BEATS, fingerText, isAccompanimentMidi, measureLength, melodyNoteCount, sectionAt, type Hand, type Lesson } from './types';
 
 describe('ký hiệu bài học', () => {
   it('phân tích chuỗi nốt với trường độ mặc định', () => {
@@ -39,6 +41,20 @@ describe('ký hiệu bài học', () => {
     ]);
     expect(() => parseNotes('R:1')).toThrow();
     expect(splitMeasures(parseNotes('C4 R C4/h'), 4)[0].beats).toBe(4);
+  });
+
+  it('giữ hai hình nốt nối qua vạch nhịp nhưng chỉ phát và chấm một lần nhấn', () => {
+    const notes = parseNotes('D4/hd R | C4/w~ | C4/w');
+    const lesson: Lesson = { ...LESSONS[0], timeSignature: [4, 4], notes };
+    expect(splitMeasures(notes, 4)).toHaveLength(3);
+    expect(melodyNoteCount(notes)).toBe(2);
+    expect(notes[2].tie).toBe(true);
+    expect(() => parseNotes('C4/w~ D4/w')).toThrow();
+    expect(() => parseNotes('C4/w~')).toThrow();
+    expect(practiceTrack(lesson, 'both', true)?.steps.map((n) => [n.scoreIndex, n.beats])).toEqual([[0, 4], [2, 8]]);
+    expect(soundingNotes(lesson).map((n) => [n.midiNote, n.startBeat, n.durationBeats])).toEqual([[62, 0, 3], [60, 4, 8]]);
+    expect(performancePlan(lesson, 'both', true).map((n) => [n.scoreIndex, n.durationBeats])).toEqual([[0, 3], [2, 8]]);
+    expect(referenceFromLesson(lesson).notes.map((n) => [n.scoreIndex, n.durationBeats])).toEqual([[0, 3], [2, 8]]);
   });
 
   it('chùm nốt tay phải: nốt cao nhất là giai điệu, còn lại là hoà âm; số ngón theo thứ tự viết', () => {
@@ -346,9 +362,9 @@ describe('thư viện bài học', () => {
       expect(repertoire).toHaveLength(50);
       const home = lessonManager.byCategory().flatMap((g) => g.lessons);
       expect(home.filter((l) => l.repertoire)).toEqual([]);
-      // 37 bài hát + 3 bản phối Happy Birthday (Cơ bản / Trung cấp / Nâng cao).
-      expect(home.filter((l) => l.category === 'song')).toHaveLength(40);
-      expect(lessonManager.songs()).toHaveLength(90);
+      // 38 bài hát + 3 bản phối Happy Birthday (Cơ bản / Trung cấp / Nâng cao).
+      expect(home.filter((l) => l.category === 'song')).toHaveLength(41);
+      expect(lessonManager.songs()).toHaveLength(91);
     });
 
     it.each(repertoire.map((l) => [l.id, l] as const))('%s: khuông đôi hai tay, có nguồn, chọn được tay, tập được tay trái, pedal đủ dùng', (_id, l) => {

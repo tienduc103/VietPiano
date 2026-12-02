@@ -8,6 +8,7 @@ import { DURATION_BEATS, REST_PITCH, type AccompanimentNote, type Duration, type
  * Chùm nốt tay phải (quãng, hợp âm) nối bằng "+": "E4+C5/h:1+5" — nốt CAO NHẤT là giai điệu, các nốt còn lại
  * là hoà âm (`harmony`); số ngón ghi theo đúng thứ tự viết ("+" để trống = không ghi ngón).
  * Dấu lặng: "R" ("R/h" = lặng trắng), không ghi ngón.
+ * Hậu tố "~" nối nốt đơn với nốt cùng cao độ ngay sau ("C4/w~ | C4/w").
  * Dấu "|" chỉ để dễ đọc, bị bỏ qua
  * (ô nhịp được tính lại từ trường độ và được kiểm tra bằng unit test).
  */
@@ -26,9 +27,11 @@ export function parseNotes(source: string): LessonNote[] {
       hand = tok === 'RH' ? 'right' : 'left';
       continue;
     }
-    const [main, finger] = tok.split(':');
+    const tie = tok.endsWith('~');
+    const [main, finger] = (tie ? tok.slice(0, -1) : tok).split(':');
     const [pitch, dur = 'q'] = main.split('/');
     if (!(dur in DURATION_BEATS)) throw new Error(`Trường độ không hợp lệ: "${tok}"`);
+    if (tie && (pitch === REST_PITCH || pitch.includes('+'))) throw new Error(`Dấu nối chỉ áp dụng cho nốt đơn: "${tok}"`);
     if (pitch === REST_PITCH) {
       if (finger !== undefined) throw new Error(`Dấu lặng không có số ngón: "${tok}"`);
       notes.push({ pitch, midi: -1, duration: dur as Duration, rest: true, ...(hand ? { hand } : {}) });
@@ -45,8 +48,15 @@ export function parseNotes(source: string): LessonNote[] {
       if (f.circled) note.fingerCircled = true;
     }
     if (hand) note.hand = hand;
+    if (tie) note.tie = true;
     notes.push(note);
   }
+  notes.forEach((note, i) => {
+    const next = notes[i + 1];
+    if (note.tie && (!next || next.midi !== note.midi || next.hand !== note.hand || next.harmony)) {
+      throw new Error(`Dấu nối phải dẫn tới nốt đơn cùng cao độ và cùng tay: "${note.pitch}"`);
+    }
+  });
   return notes;
 }
 

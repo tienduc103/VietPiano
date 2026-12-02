@@ -60,6 +60,7 @@ src/core/            ← logic thuần TypeScript, KHÔNG import React; mọi th
                              không tính hoàn thành bài (`applySession`). Giáo trình không có chọn tay
   practice/NoteStats.ts       thống kê từng nốt trong phiên (suy từ PracticeState): tốc độ đọc nốt, đúng/sai + nốt nhầm
   lessons/                 kiểu dữ liệu, ký hiệu gọn "C4 D4/h", thư viện bài, LessonManager; `personal/*.ts` bài cá nhân (.gitignore, không deploy — personal/README.md)
+                             Nốt đơn nối qua vạch nhịp: "C4/w~ | C4/w". Khuông giữ cả hai hình nốt, nghe mẫu và chấm theo một lần nhấn có trường độ gộp.
                              `repertoire.ts` 50 bài khuông đôi (`rep-*`, `Lesson.repertoire`): giai điệu + dòng hợp âm mỗi ô + kiểu đệm → `buildAccompaniment` dựng tay trái và pedal
                              (thay mỗi ô một hợp âm; ô đổi hợp âm giữa chừng và ô lấy đà không đạp). Chỉ hiện ở trang Thư viện bài hát (`screens/SongLibraryScreen`,
                              route `song-library`, `?screen=song-library`, mở bằng chữ "Bài hát" ở Thư viện bài)

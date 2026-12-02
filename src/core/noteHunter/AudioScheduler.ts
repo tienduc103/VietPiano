@@ -73,7 +73,8 @@ export class AudioScheduler {
       // Đã qua đầu nốt mà chưa phát (chạy tiếp giữa chừng) → bỏ, không phát muộn.
       if (this.entries.has(key) || n.startBeat < from - 1e-6) continue;
       const at = game.timeAtBeat(n.startBeat);
-      const durationMs = (Math.min(n.startBeat + n.durationBeats, stop) - n.startBeat) * msPerBeat;
+      const endBeat = n.startBeat + (n.soundingDurationBeats ?? n.durationBeats);
+      const durationMs = (Math.min(endBeat, stop) - n.startBeat) * msPerBeat;
       const record = { midi: n.midiNumber, start: at, end: at + durationMs };
       this.entries.set(key, { voice: this.output.playNote(n.midiNumber, Math.max(0, at - now), durationMs, n.velocity), start: at, record });
       this.played.push(record);

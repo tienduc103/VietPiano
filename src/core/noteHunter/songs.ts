@@ -22,10 +22,12 @@ export interface HunterNote {
   index: number;
   /** Tên nốt khoa học ("C4", "F#4"); "R" với dấu lặng. */
   pitch: string;
-  /** MIDI (C4 = 60) — so khớp theo số này để không nhầm quãng 8; null với dấu lặng. */
+  /** MIDI (C4 = 60); null với dấu lặng hoặc phần ngân tiếp của dấu nối. */
   midiNumber: number | null;
   startBeat: number;
   durationBeats: number;
+  /** Trường độ phát của lần nhấn đầu dấu nối. */
+  soundingDurationBeats?: number;
   /** Ô nhịp (từ 0, gồm cả ô lấy đà). */
   measureIndex: number;
   /** Bè; bản đầu luôn 0. */
@@ -62,9 +64,10 @@ export function buildSong(lesson: Lesson, composer: string): HunterSong {
     id: `${lesson.id}#${n.index}`,
     index: n.index,
     pitch: n.pitch,
-    midiNumber: n.midiNote,
+    midiNumber: n.tiedFromPrevious ? null : n.midiNote,
     startBeat: n.startBeat,
     durationBeats: n.durationBeats,
+    ...(n.soundingDurationBeats === undefined ? {} : { soundingDurationBeats: n.soundingDurationBeats }),
     measureIndex: n.measureIndex,
     voice: 0,
     velocity: n.velocity,

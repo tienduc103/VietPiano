@@ -40,9 +40,9 @@ export function referenceFromLesson(lesson: Lesson, opts: ReferenceOptions = {})
   const notes: Omit<RefNote, 'group'>[] = [];
   const timeline = lessonTimeline(lesson);
   timeline.forEach((t, i) => {
-    if (t.midiNote === null || !wanted(t.hand)) return;
+    if (t.midiNote === null || t.tiedFromPrevious || !wanted(t.hand)) return;
     const n = lesson.notes[i];
-    const base = { onsetBeat: t.startBeat, durationBeats: t.durationBeats, hand: t.hand, scoreIndex: i, staff: 'melody' as const, ...where(t.startBeat), ...(t.dynamic ? { dynamic: t.dynamic } : {}) };
+    const base = { onsetBeat: t.startBeat, durationBeats: t.soundingDurationBeats ?? t.durationBeats, hand: t.hand, scoreIndex: i, staff: 'melody' as const, ...where(t.startBeat), ...(t.dynamic ? { dynamic: t.dynamic } : {}) };
     notes.push({ ...base, id: `m:${i}`, midi: t.midiNote, pitch: n.pitch, part: 'melody', velocityTarget: t.velocity });
     if (!single)
       (n.harmony ?? []).forEach((h, k) =>

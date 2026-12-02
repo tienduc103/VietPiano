@@ -90,6 +90,10 @@ export interface TimelineNote {
   midiNote: number | null;
   startBeat: number;
   durationBeats: number;
+  /** Trường độ phát của lần nhấn đầu dấu nối, gồm cả các hình nốt tiếp theo. */
+  soundingDurationBeats?: number;
+  /** Phần ngân tiếp của nốt trước, giữ vị trí riêng để đồng bộ con trỏ trên khuông. */
+  tiedFromPrevious?: boolean;
   hand: Hand;
   finger?: Finger;
   /** Lực gõ khi phát mẫu / xuất MIDI (1–127). */
@@ -107,12 +111,14 @@ export function lessonTimeline(lesson: Lesson): TimelineNote[] {
   const out: TimelineNote[] = [];
   const dynamics = lesson.dynamics ? dynamicAt(lesson.dynamics, lesson.notes.length) : [];
   let beat = 0;
+  let attack: TimelineNote | undefined;
   measures.forEach((m, mi) => {
     for (const n of m.items) {
       const durationBeats = DURATION_BEATS[n.duration];
       const dynamic = dynamics[out.length];
-      out.push({
-        index: out.length,
+      const index = out.length;
+      const entry: TimelineNote = {
+        index,
         pitch: n.pitch,
         midiNote: n.rest ? null : n.midi,
         startBeat: beat,
@@ -122,7 +128,14 @@ export function lessonTimeline(lesson: Lesson): TimelineNote[] {
         velocity: dynamic ? DYNAMIC_VELOCITY[dynamic] : DEFAULT_VELOCITY,
         ...(dynamic ? { dynamic } : {}),
         measureIndex: mi,
-      });
+      };
+      if (lesson.notes[index - 1]?.tie && attack) {
+        entry.tiedFromPrevious = true;
+        attack.soundingDurationBeats = (attack.soundingDurationBeats ?? attack.durationBeats) + durationBeats;
+      } else {
+        attack = entry;
+      }
+      out.push(entry);
       beat += durationBeats;
     }
   });
@@ -202,7 +215,11 @@ export function accompanimentTimeline(lesson: Lesson): SoundingNote[] {
  */
 export function soundingNotes(lesson: Lesson): SoundingNote[] {
   const melody = lessonTimeline(lesson);
-  const played = melody.filter((n): n is TimelineNote & { midiNote: number } => n.midiNote !== null).map(({ midiNote, startBeat, durationBeats, velocity, hand }) => ({ midiNote, startBeat, durationBeats, velocity, hand }));
+  const played = melody
+    .filter((n): n is TimelineNote & { midiNote: number } => n.midiNote !== null && !n.tiedFromPrevious)
+    .map(({ midiNote, startBeat, durationBeats, soundingDurationBeats, velocity, hand }) => ({
+      midiNote, startBeat, durationBeats: soundingDurationBeats ?? durationBeats, velocity, hand,
+    }));
   return [...played, ...harmonyTimeline(lesson, melody), ...accompanimentTimeline(lesson)].sort((a, b) => a.startBeat - b.startBeat || a.midiNote - b.midiNote);
 }
 

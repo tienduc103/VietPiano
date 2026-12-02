@@ -1,8 +1,8 @@
 /// <reference types="vite/client" />
 /**
  * Thư viện bài học ban đầu.
- * Các bài hát đều là giai điệu dân gian / thuộc phạm vi công cộng (public domain),
- * được chép lại đơn giản hoá cho người mới học, chỉ dùng tay phải hoặc tay trái.
+ * Gồm các bài dân gian, bài thuộc phạm vi công cộng và bản chép có quyền đăng.
+ * Mỗi bài ghi nguồn ở trường `source`.
  */
 import { parseAccompaniment, parseNotes } from './notation';
 import { buildAccompaniment, REPERTOIRE_DEFS } from './repertoire';
@@ -72,6 +72,9 @@ const KIDS_123_SECTIONS = [
   { measure: 25, label: 'D' },
   { measure: 33, label: 'E' },
 ];
+
+// Bốn ô đầu của "Long, long Ago" dùng chung cho cả hai lượt.
+const LONG_LONG_AGO_OPENING = 'C4/h C4 D4 | E4/h E4 F4 | G4/h A4 G4 | E4/hd R';
 
 const defs: LessonDef[] = [
   // ── Nhận biết nốt ────────────────────────────────────────────────
@@ -655,6 +658,27 @@ const defs: LessonDef[] = [
     // Đúng bản "1. Bánh nóng giòn" (sách PPS): toàn nốt đen, ô 2, 4, 8 là Đô + dấu lặng đen (bài kết bằng dấu lặng như bản in).
     // Số ngón theo số ghi trên trang sách người dùng gửi.
     notation: 'E4:3 D4:2 | C4:1 R | E4:3 D4:2 | C4:1 R | C4:1 C4:1 | D4:2 D4:2 | E4:3 D4:2 | C4:1 R',
+  },
+  {
+    id: 'song-long-long-ago',
+    title: 'Long, long Ago',
+    description: 'Bài số 3, nhịp 4/4. Chơi bốn ô đầu và kết lần 1, rồi trở lại đầu bài và sang kết lần 2. Giữ nốt Đô cuối đủ tám phách.',
+    category: 'song',
+    clef: 'treble',
+    timeSignature: [4, 4],
+    difficulty: 1,
+    hand: 'right',
+    source: 'Thomas Haynes — PPS Music, trang 15 (bài số 3), chép theo bản in.',
+    notation: [
+      LONG_LONG_AGO_OPENING,
+      'G4/h F4 E4 | D4/hd R | F4/h E4 D4 | C4/hd R',
+      LONG_LONG_AGO_OPENING,
+      'G4/h F4 E4 | D4/h E4 D4 | C4/w~ | C4/w',
+    ].join(' | '),
+    dynamics: [
+      { index: 6, mark: 'f' },
+      { index: 27, mark: 'f' },
+    ],
   },
   {
     id: 'song-melody-of-dreams',

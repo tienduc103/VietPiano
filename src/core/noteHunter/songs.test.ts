@@ -46,6 +46,14 @@ describe('thư viện bài Săn nốt', () => {
     expect(spelledPitch(waltz, 66)).toBe('F#4');
   });
 
+  it('Long, long Ago: dấu nối giữ hai hình nốt và chỉ một mục tiêu Đô cuối', () => {
+    const song = findSong('song-long-long-ago')!;
+    const [first, last] = song.notes.slice(-2);
+    expect(first).toMatchObject({ midiNumber: 60, startBeat: 56, durationBeats: 4, soundingDurationBeats: 8 });
+    expect(last).toMatchObject({ midiNumber: null, startBeat: 60, durationBeats: 4 });
+    expect(targetIndices(song, [60]).at(-1)).toBe(first.index);
+  });
+
   it('mục tiêu = mọi lần xuất hiện của các nốt đã chọn, so theo MIDI (không nhầm quãng 8)', () => {
     const s = findSong('hunter-do-mi-sol')!;
     const c4 = targetIndices(s, [60]);
