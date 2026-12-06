@@ -5,6 +5,13 @@ RULESET: VADS 1.1 @ vads-v1.1 (7d6d2cb23d3b) + UIUX: chưa khai báo + QA: chưa
 
 Phiên mới: đọc file này + `CLAUDE.md` + `docs/architecture.md` là đủ để tiếp tục, không cần lịch sử trò chuyện.
 
+## Dọn dẹp 06/12/2026 (D-34, D-35)
+
+- Canon in D (trung cấp): tay trái ô 1–12 đúng bản in (Rê4 / Si3); tách tay theo ô (`melodyFloorNear`) — commit `463f20d`. D-34 (hạ cả nửa ô) không cần nữa.
+- Đã xoá: bài cá nhân `personal/long-long-ago.ts` (trùng bài công khai), 2 stash cũ, worktree + nhánh `release/long-long-ago`, `aidm/task-28` (đã nằm trong main).
+- D-35 (Approved → Implemented): 2 worktree Gemini `them_khuong_*` đã xoá cùng nhánh; thay đổi chưa commit đã bỏ hẳn (người dùng xoá luôn bản lưu patch, 06/12).
+- Chỉ còn một worktree: `D:/Projects/VietPiano` [main].
+
 ## Quyết định D-33 (02/12/2026, Approved → Implemented)
 
 - Chủ dự án xác nhận có quyền đăng bản chép “Long, long Ago” từ PPS Music, trang 15, và duyệt phát hành bài trên GitHub Pages.
