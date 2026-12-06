@@ -49,11 +49,11 @@ const AULD_RH =
   'C5/qd A4/8 A4 F4 | G4/qd F4/8 G4 A4 | F4/qd D4/8 D4 C4';
 
 /**
- * Canon in D (trung cấp): tay trái rải hợp âm móc đơn 4 ô theo vòng bè trầm. Bản in lên Rê4 / Si3 ở nốt thứ tư; tay phải xuống tới Si3
- * nên hạ một quãng 8 (Rê3 / Si2) — tay trái phải thấp hơn mọi nốt tay phải để micro lọc phần đệm.
+ * Canon in D (trung cấp): tay trái rải hợp âm móc đơn 4 ô theo vòng bè trầm, đúng bản in (nốt thứ tư lên Rê4 / Si3).
+ * Tay phải ở đoạn sau xuống tới Si3 nên bài này tách tay theo ô đang tập (`melodyFloorNear`), không theo cả bài.
  */
 const CANON_LH_ARPEGGIO =
-  'D3/8 F#3/8 A3/8 D3/8 A2/8 C#3/8 E3/8 A3/8 | B2/8 D3/8 F#3/8 B2/8 F#2/8 A2/8 C#3/8 F#3/8 | ' +
+  'D3/8 F#3/8 A3/8 D4/8 A2/8 C#3/8 E3/8 A3/8 | B2/8 D3/8 F#3/8 B3/8 F#2/8 A2/8 C#3/8 F#3/8 | ' +
   'G2/8 B2/8 D3/8 G3/8 D2/8 F#2/8 A2/8 D3/8 | G2/8 B2/8 D3/8 G3/8 A2/8 C#3/8 E3/8 A3/8';
 
 /** Canon in D (trung cấp): 4 ô đoạn nhắc lại cuối bài (bản in có dấu nhắc lại). */
@@ -1049,7 +1049,7 @@ const defs: LessonDef[] = [
     ],
     source:
       'Johann Pachelbel (khoảng 1680) — phạm vi công cộng; theo bản piano "Canon in D – An easy version with fingering" (Intermediate). ' +
-      'Số ô như bản in; đoạn nhắc lại ô 45–48 viết ra hai lần; ô 1–12 nốt rải thứ tư tay trái hạ một quãng 8 (tay trái phải thấp hơn tay phải)',
+      'Số ô và nốt như bản in; đoạn nhắc lại ô 45–48 viết ra hai lần',
     notation:
       // Ô 1–4: dạo đầu, tay phải nghỉ (Chờ nốt bắt đầu chờ từ ô 5).
       'R/w | R/w | R/w | R/w | ' +
@@ -1078,7 +1078,7 @@ const defs: LessonDef[] = [
       // F — ô 45–48: đoạn nhắc lại (có Đô hoàn ở ô 48), viết ra hai lần; ô 49 kết.
       CANON_INTERMEDIATE_ENDING + ' | ' + CANON_INTERMEDIATE_ENDING + ' | D5/w',
     accompanimentNotation:
-      'D3/8:5 F#3/8:3 A3/8:2 D3/8 A2/8 C#3/8 E3/8 A3/8 | ' + CANON_LH_ARPEGGIO.slice(CANON_LH_ARPEGGIO.indexOf('|') + 2) + ' | ' +
+      'D3/8:5 F#3/8:3 A3/8:2 D4/8:1 A2/8 C#3/8 E3/8 A3/8 | ' + CANON_LH_ARPEGGIO.slice(CANON_LH_ARPEGGIO.indexOf('|') + 2) + ' | ' +
       CANON_LH_ARPEGGIO + ' | ' + CANON_LH_ARPEGGIO + ' | ' +
       Array.from({ length: 10 }, () => 'D3/h A2/h | B2/h F#2/h | G2/h D2/h | G2/h A2/h').join(' | ') + ' | D3/w',
     // Bản in không ghi pedal; tay trái đổi hợp âm mỗi nửa ô → thay pedal mỗi hai phách.

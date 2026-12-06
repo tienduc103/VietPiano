@@ -190,10 +190,66 @@ export function hasRightHarmony(lesson: Pick<Lesson, 'notes'>): boolean {
 /**
  * Nốt thuộc phần đệm (thấp hơn mọi nốt giai điệu) ở bài có phần đệm → bỏ qua, không chấm sai:
  * đàn MIDI gửi cả nốt hợp âm tay trái, micro có thể nghe ra nốt trầm.
+ *
+ * Bài Thư viện mà tay trái (đúng bản in) lên cao hơn nốt thấp nhất của tay phải ở chỗ khác trong bài
+ * (vd Canon in D trung cấp: tay trái ô 1–12 lên Rê4, tay phải ô 15 xuống Si3): truyền `atBeat` (phách đang tập,
+ * tính từ đầu bài) → ngưỡng là nốt tay phải thấp nhất trong ô đó và hai ô kề (`melodyFloorNear`).
+ * Bài thường (tay trái luôn thấp hơn mọi nốt tay phải) không đổi gì; giáo trình vẫn ép quy tắc toàn bài (`validate`).
  */
-export function isAccompanimentMidi(lesson: Pick<Lesson, 'notes' | 'accompaniment'>, midi: number): boolean {
+export function isAccompanimentMidi(lesson: SplitLesson, midi: number, atBeat?: number): boolean {
   if (!lesson.accompaniment?.length) return false;
-  return midi < Math.min(...lesson.notes.filter((n) => !n.rest).map((n) => n.midi));
+  return midi < (melodyFloorNear(lesson, atBeat) ?? globalMelodyMin(lesson));
+}
+
+type SplitLesson = Pick<Lesson, 'notes' | 'accompaniment' | 'timeSignature' | 'pickup'>;
+
+function globalMelodyMin(lesson: Pick<Lesson, 'notes'>): number {
+  return Math.min(...lesson.notes.filter((n) => !n.rest).map((n) => n.midi));
+}
+
+/** Ô nhịp (từ 0) chứa phách `beat` (tính từ nốt đầu bài; ô lấy đà dài `pickup` phách). */
+function measureAtBeat(lesson: Pick<Lesson, 'timeSignature' | 'pickup'>, beat: number): number {
+  const full = measureLength(lesson.timeSignature);
+  return Math.floor((beat + (lesson.pickup ? full - lesson.pickup : 0)) / full + 1e-9);
+}
+
+/** Bài có tay trái lên tới / quá nốt tay phải thấp nhất của cả bài (chỉ bài Thư viện theo bản in, vd Canon in D trung cấp). */
+export function accompanimentCrossesMelody(lesson: Pick<Lesson, 'notes' | 'accompaniment'>): boolean {
+  const acc = (lesson.accompaniment ?? []).flatMap((c) => c.midis);
+  return acc.length > 0 && Math.max(...acc) >= globalMelodyMin(lesson);
+}
+
+/** Nốt tay phải (giai điệu + hoà âm) thấp nhất của từng ô — chỉ tính cho bài `accompanimentCrossesMelody`. */
+const floorCache = new WeakMap<readonly LessonNote[], number[] | null>();
+
+/**
+ * Ngưỡng tách tay theo vị trí: nốt tay phải thấp nhất trong ô chứa `atBeat` cùng ô trước / sau (người học có thể
+ * đánh chậm hoặc sớm một chút). `undefined` = dùng ngưỡng toàn bài (không có `atBeat`, hoặc bài thường).
+ */
+export function melodyFloorNear(lesson: SplitLesson, atBeat?: number): number | undefined {
+  if (atBeat === undefined) return undefined;
+  let perMeasure = floorCache.get(lesson.notes);
+  if (perMeasure === undefined) {
+    perMeasure = null;
+    if (accompanimentCrossesMelody(lesson)) {
+      const floors: number[] = [];
+      let beat = 0;
+      for (const n of lesson.notes) {
+        const m = measureAtBeat(lesson, beat);
+        if (!n.rest) floors[m] = Math.min(floors[m] ?? Infinity, n.midi, ...harmonyMidis(n));
+        beat += DURATION_BEATS[n.duration];
+      }
+      perMeasure = floors;
+    }
+    floorCache.set(lesson.notes, perMeasure);
+  }
+  if (!perMeasure) return undefined;
+  const m = measureAtBeat(lesson, Math.max(0, atBeat));
+  const local = Math.min(perMeasure[m - 1] ?? Infinity, perMeasure[m] ?? Infinity, perMeasure[m + 1] ?? Infinity);
+  if (Number.isFinite(local)) return local;
+  // Đoạn chỉ tay trái (dạo đầu): theo ô tay phải vào tiếp theo.
+  const next = perMeasure.findIndex((f, i) => i > m && f !== undefined);
+  return next >= 0 ? perMeasure[next] : undefined;
 }
 
 /** Tay trái ở một bước (một nốt giai điệu) của bài có phần đệm. */

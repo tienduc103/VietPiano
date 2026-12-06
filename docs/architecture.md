@@ -56,7 +56,8 @@ src/core/            ← logic thuần TypeScript, KHÔNG import React; mọi th
                              không gán cho bước nào, Chờ hai tay bỏ nốt tay trái đánh theo dạo đầu (`isLeadInAccompanimentMidi`);
                              tay trái: mỗi nốt / hợp âm đệm một bước (nốt thấp nhất = nốt chính, còn lại chấm như phần tay trái),
                              micro → bỏ hợp âm (`skippedChords`), toàn hợp âm → không tập được, về tay phải; tay kia làm mờ
-                             (`ScoreView dim`), nốt tay kia bỏ qua (`isMelodyMidi` / `isAccompanimentMidi`). Phiên một tay ghi `hand`,
+                             (`ScoreView dim`), nốt tay kia bỏ qua (`isMelodyMidi` / `isAccompanimentMidi`; bài Thư viện có tay trái theo bản in cao hơn nốt tay phải
+                             thấp nhất của cả bài — Canon trung cấp — tách tay theo ô đang tập: `melodyFloorNear(lesson, atBeat)`). Phiên một tay ghi `hand`,
                              không tính hoàn thành bài (`applySession`). Giáo trình không có chọn tay
   practice/NoteStats.ts       thống kê từng nốt trong phiên (suy từ PracticeState): tốc độ đọc nốt, đúng/sai + nốt nhầm
   lessons/                 kiểu dữ liệu, ký hiệu gọn "C4 D4/h", thư viện bài, LessonManager; `personal/*.ts` bài cá nhân (.gitignore, không deploy — personal/README.md)

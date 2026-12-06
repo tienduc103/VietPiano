@@ -12,7 +12,7 @@
  * "Dòng tập" (`PracticeTrack`) là danh sách bước cho PracticeEngine / TempoFollower, kèm chỉ số nốt trên khuông
  * để tô màu và đặt con trỏ đúng nốt đang tập.
  */
-import { DURATION_BEATS, harmonyMidis, isAccompanimentMidi, noteHand, type Finger, type Hand, type HarmonyNote, type LeftHandStep, type Lesson } from '../lessons/types';
+import { DURATION_BEATS, harmonyMidis, isAccompanimentMidi, melodyFloorNear, noteHand, type Finger, type Hand, type HarmonyNote, type LeftHandStep, type Lesson } from '../lessons/types';
 
 export type PracticeHand = 'both' | 'right' | 'left';
 
@@ -134,11 +134,14 @@ export function hasLeadIn(lesson: Pick<Lesson, 'notes' | 'accompaniment'>): bool
  * là người học đánh theo ô dạo đầu → bỏ qua, không tính sai (đoạn dạo đầu không được chấm ở Chờ / Đếm nốt).
  */
 export function isLeadInAccompanimentMidi(
-  lesson: Pick<Lesson, 'notes' | 'accompaniment'>,
+  lesson: Pick<Lesson, 'notes' | 'accompaniment' | 'timeSignature' | 'pickup'>,
   state: { index: number; melodyDone: boolean; pendingLeft: readonly number[] },
   midi: number,
 ): boolean {
-  return hasLeadIn(lesson) && state.index === 0 && !state.melodyDone && isAccompanimentMidi(lesson, midi) && !state.pendingLeft.includes(midi);
+  if (!hasLeadIn(lesson) || state.index !== 0 || state.melodyDone || state.pendingLeft.includes(midi)) return false;
+  // Ngưỡng tách tay theo ô của bước 1 (tay trái dạo đầu có thể cao hơn nốt tay phải thấp nhất ở đoạn sau, vd Canon trung cấp).
+  const firstBeat = lesson.notes.slice(0, lesson.notes.findIndex((n) => !n.rest)).reduce((b, n) => b + DURATION_BEATS[n.duration], 0);
+  return isAccompanimentMidi(lesson, midi, firstBeat);
 }
 
 /** Tay trái theo từng BƯỚC của dòng tập (`accompanimentByNote` theo nốt → theo bước, bỏ dấu lặng). */
@@ -195,7 +198,15 @@ export function practiceTrack(lesson: Lesson, hand: PracticeHand, singleNotesOnl
  * Tập một tay: nốt ngoài tầm của tay đó, về phía tay kia, là nốt tay kia đánh kèm → bỏ qua, không tính sai.
  * Tay trái: cao hơn mọi nốt tay trái; tay phải: thấp hơn mọi nốt tay phải (kể cả nốt hoà âm của chùm nốt).
  */
-export function isOtherHandMidi(lesson: Pick<Lesson, 'accompaniment' | 'notes' | 'hand'>, hand: Hand, midi: number): boolean {
+export function isOtherHandMidi(
+  lesson: Pick<Lesson, 'accompaniment' | 'notes' | 'hand' | 'timeSignature' | 'pickup'>,
+  hand: Hand,
+  midi: number,
+  atBeat?: number,
+): boolean {
+  // Tay trái (đúng bản in) có chỗ cao hơn nốt tay phải thấp nhất của cả bài → tách tay theo ô đang tập (`melodyFloorNear`).
+  const floor = melodyFloorNear(lesson, atBeat);
+  if (floor !== undefined) return hand === 'right' ? midi < floor : midi >= floor;
   const played = lesson.notes.filter((n) => !n.rest);
   if (hand === 'right') {
     const right = played.filter((n) => noteHand(lesson, n) === 'right').flatMap((n) => [n.midi, ...harmonyMidis(n)]);

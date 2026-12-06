@@ -8,7 +8,7 @@ import { LESSONS } from './library';
 import { parseAccompaniment, parseNotes, splitMeasures } from './notation';
 import { lessonManager } from './LessonManager';
 import { buildAccompaniment } from './repertoire';
-import { accompanimentByNote, DURATION_BEATS, fingerText, isAccompanimentMidi, measureLength, melodyNoteCount, sectionAt, type Hand, type Lesson } from './types';
+import { accompanimentByNote, accompanimentCrossesMelody, DURATION_BEATS, fingerText, isAccompanimentMidi, measureLength, melodyNoteCount, sectionAt, type Hand, type Lesson } from './types';
 
 describe('ký hiệu bài học', () => {
   it('phân tích chuỗi nốt với trường độ mặc định', () => {
@@ -191,9 +191,24 @@ describe('thư viện bài học', () => {
     // Giai điệu là tay phải; mọi nốt đệm thấp hơn giai điệu để lọc được nốt tay trái khi chấm.
     lesson.notes.forEach((n) => expect(n.hand ?? 'right').toBe('right'));
     const played = lesson.notes.filter((n) => !n.rest);
-    expect(Math.max(...accMidis)).toBeLessThan(Math.min(...played.map((n) => n.midi)));
-    accMidis.forEach((m) => expect(isAccompanimentMidi(lesson, m)).toBe(true));
-    played.forEach((n) => expect(isAccompanimentMidi(lesson, n.midi)).toBe(false));
+    if (!accompanimentCrossesMelody(lesson)) {
+      expect(Math.max(...accMidis)).toBeLessThan(Math.min(...played.map((n) => n.midi)));
+      accMidis.forEach((m) => expect(isAccompanimentMidi(lesson, m)).toBe(true));
+      played.forEach((n) => expect(isAccompanimentMidi(lesson, n.midi)).toBe(false));
+      return;
+    }
+    // Tay trái đúng bản in lên cao hơn nốt tay phải thấp nhất của cả bài (vd Canon trung cấp): tách tay theo ô.
+    // Mọi nốt tay trái của ô thấp hơn mọi nốt tay phải của ô đó và hai ô kề; nốt tay phải không bao giờ bị lọc ở chính phách của nó.
+    let beat = 0;
+    for (const c of lesson.accompaniment!) {
+      c.midis.forEach((m) => expect(isAccompanimentMidi(lesson, m, beat), `đệm ${c.pitches} ở phách ${beat}`).toBe(true));
+      beat += DURATION_BEATS[c.duration];
+    }
+    beat = 0;
+    for (const n of lesson.notes) {
+      if (!n.rest) [n.midi, ...(n.harmony ?? []).map((h) => h.midi)].forEach((m) => expect(isAccompanimentMidi(lesson, m, beat)).toBe(false));
+      beat += DURATION_BEATS[n.duration];
+    }
   });
 
   it('chữ đánh dấu đoạn theo số ô nhịp in trên bản nhạc (ô lấy đà không đánh số)', () => {

@@ -253,13 +253,13 @@ describe('dấu lặng tay phải (Canon in D trung cấp: 4 ô dạo đầu ch�
     canon.notes.forEach((n, i) => n.rest && expect(byNote[i].midis).toEqual([]));
     const left = leftHandOfSteps(t, byNote)!;
     expect(left).toHaveLength(t.steps.length);
-    expect(left[0].pitches).toEqual(['D3', 'F#3', 'A3', 'D3']);
+    expect(left[0].pitches).toEqual(['D3', 'F#3', 'A3', 'D4']);
     const extras = melodyStepExtras(canon, t.steps, left, true)!;
     expect(extras).toHaveLength(t.steps.length);
     // Ô 9: quãng ba Rê5 + Fa#5 → Rê5 là nốt hoà âm của bước.
     const k = t.steps.findIndex((s) => s.startBeat === 8 * 4);
     expect(extras[k]).toContain(canon.notes[t.steps[k].scoreIndex].harmony![0].midi);
-    expect(stepGuide(canon, t, left, 0)).toMatchObject({ pitch: 'F#5', finger: 4, left: { pitches: ['D3', 'F#3', 'A3', 'D3'] } });
+    expect(stepGuide(canon, t, left, 0)).toMatchObject({ pitch: 'F#5', finger: 4, left: { pitches: ['D3', 'F#3', 'A3', 'D4'] } });
   });
 
   it('Chờ nốt hai tay: đánh theo ô dạo đầu không tính sai, rồi chơi trọn bài chỉ chờ nốt tay phải + tay trái từng bước', () => {
@@ -290,6 +290,28 @@ describe('dấu lặng tay phải (Canon in D trung cấp: 4 ô dạo đầu ch�
     });
     expect(engine.getState().status).toBe('finished');
     expect(engine.getState().wrong).toBe(1);
+  });
+
+  it('tay trái đúng bản in (Rê4 / Si3 ở ô 1–12) vẫn tách được khỏi tay phải theo ô đang tập', () => {
+    const D4 = 62;
+    const B3 = 59;
+    // Ô 1 / ô 2: nốt rải thứ tư như bản in.
+    expect(canon.accompaniment!.slice(0, 4).map((c) => c.pitches[0])).toEqual(['D3', 'F#3', 'A3', 'D4']);
+    expect(canon.accompaniment![11].pitches).toEqual(['B3']);
+    // Ô 5 (tay phải Fa#5 – Mi5): Rê4 / Si3 là tay trái → micro bỏ qua, tập tay phải không tính sai, tập tay trái là nốt của mình.
+    expect(isAccompanimentMidi(canon, D4, 16)).toBe(true);
+    expect(isAccompanimentMidi(canon, B3, 16)).toBe(true);
+    expect(isOtherHandMidi(canon, 'right', D4, 16)).toBe(true);
+    expect(isOtherHandMidi(canon, 'left', D4, 16)).toBe(false);
+    expect(isOtherHandMidi(canon, 'left', 78, 16)).toBe(true);
+    // Ô 13 / ô 15 (tay phải Rê4, Si3): đó là nốt tay phải → chấm.
+    expect(isAccompanimentMidi(canon, D4, 12 * 4)).toBe(false);
+    expect(isAccompanimentMidi(canon, B3, 14 * 4 + 1)).toBe(false);
+    expect(isOtherHandMidi(canon, 'right', B3, 14 * 4 + 1)).toBe(false);
+    // Không có vị trí → ngưỡng cả bài như cũ.
+    expect(isAccompanimentMidi(canon, D4)).toBe(false);
+    // Bài thường: không đổi gì dù có vị trí.
+    expect(romance.accompaniment!.flatMap((c) => c.midis).every((m) => isAccompanimentMidi(romance, m, 0) === isAccompanimentMidi(romance, m))).toBe(true);
   });
 
   it('Nghe mẫu từ bước đầu phát cả đoạn dạo đầu (từ phách 0)', () => {

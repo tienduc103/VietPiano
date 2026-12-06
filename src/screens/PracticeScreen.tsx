@@ -307,18 +307,20 @@ function Practice({ lesson, base }: { lesson: Lesson; base: Lesson }) {
       // Đàn MIDI đã nối thì micro cũng nghe chính tiếng đàn đó → bỏ để một phím không thành hai sự kiện.
       if (e.source === 'microphone' && midiInput.hasDevice()) return drop('mic-while-midi');
       if (listeningRef.current) return drop('listening');
+      // Bước đang tập (Theo nhịp / Biểu diễn / Chờ) — để tách tay theo ô ở bài có tay trái lên cao (vd Canon trung cấp).
+      const steps = trackRef.current.steps;
+      const at = tempoModeRef.current
+        ? follower.getState().index
+        : performModeRef.current
+          ? stepIndexAtBeat(steps, Math.max(0, perfRef.current.tracker.getState().beat))
+          : engine.getState().index;
+      const atBeat = steps[Math.min(at, steps.length - 1)]?.startBeat;
       // Bài có phần đệm, chỉ chấm tay phải: nốt tay trái đánh kèm không bị tính là sai (tập tay trái: ngược lại).
       if (handRef.current !== 'both') {
-        if (isOtherHandMidi(lesson, handRef.current, e.midi)) return drop('other-hand');
-      } else if (!twoHandsRef.current && isAccompanimentMidi(lesson, e.midi)) return drop('accompaniment');
+        if (isOtherHandMidi(lesson, handRef.current, e.midi, atBeat)) return drop('other-hand');
+      } else if (!twoHandsRef.current && isAccompanimentMidi(lesson, e.midi, atBeat)) return drop('accompaniment');
       // Không chấm nốt phụ (micro / Theo nhịp): nốt hoà âm của chùm nốt đang tập (hoặc vừa qua) không tính sai.
       if (!extrasGradedRef.current && handRef.current !== 'left') {
-        const steps = trackRef.current.steps;
-        const at = tempoModeRef.current
-          ? follower.getState().index
-          : performModeRef.current
-            ? stepIndexAtBeat(steps, Math.max(0, perfRef.current.tracker.getState().beat))
-            : engine.getState().index;
         if ([at, at - 1].some((k) => steps[k] && isUngradedHarmonyMidi(lesson, steps[k].scoreIndex, e.midi))) return drop('harmony');
       }
       if (performModeRef.current) return perfRef.current.handleNoteOn(e);
