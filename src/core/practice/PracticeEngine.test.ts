@@ -322,6 +322,27 @@ describe('PracticeEngine — hai tay (đàn MIDI)', () => {
     expect(e.handleNote(F3, 1020)).toBe('ignored');
   });
 
+  it('leadInNote: nốt tay trái ngoài bước (đoạn dạo đầu) đếm lại tay trái; nốt trong bước / đã có giai điệu thì không', () => {
+    const C2 = 36;
+    const e = make();
+    e.handleNote(D3, 1000);
+    e.handleNote(F3, 1100);
+    expect(e.getState().pendingLeft).toEqual([A3]);
+    // Nốt thuộc hợp âm của bước → giữ nguyên phần đã ghi nhận.
+    e.leadInNote(D3);
+    expect(e.getState().pendingLeft).toEqual([A3]);
+    // Nốt ngoài bước → Rê3 Fa3 vừa rồi là của ô dạo đầu, phải đánh lại cả hợp âm.
+    e.leadInNote(C2);
+    expect(e.getState()).toMatchObject({ index: 0, pendingLeft: [D3, F3, A3], wrong: 0 });
+    // Đã đánh giai điệu → không đặt lại nữa.
+    e.handleNote(A4, 1200);
+    e.handleNote(D3, 1300);
+    e.leadInNote(C2);
+    expect(e.getState()).toMatchObject({ melodyDone: true, pendingLeft: [F3, A3] });
+    e.handleNote(F3, 1400);
+    expect(e.handleNote(A3, 1500)).toBe('correct');
+  });
+
   it('back / skip / restart đặt lại phần tay trái của bước', () => {
     const e = make();
     e.handleNote(D3, 1000);

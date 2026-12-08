@@ -207,6 +207,19 @@ export class PracticeEngine {
     return finished ? 'finished' : ok ? 'correct' : 'wrong';
   }
 
+  /**
+   * Đoạn dạo đầu chỉ tay trái (vd 4 ô đầu Canon in D trung cấp), chưa tới nốt giai điệu đầu tiên: nốt tay trái
+   * `midi` không thuộc bước hiện tại → các nốt tay trái đã ghi nhận trước đó là của ô dạo đầu (ô 1 Canon rải đúng
+   * Rê3 Fa#3 La3 Rê4 như bước 1), không phải của bước này → đếm lại tay trái từ đầu. Nếu không, bước 1 đủ tay trái
+   * ngay khi bé đánh nốt giai điệu, nốt rải còn lại của ô đó rơi sang bước sau và bị tính sai.
+   */
+  leadInNote(midi: number): void {
+    const s = this.state;
+    const required = this.requiredLeft(s.index);
+    if (s.status === 'finished' || this.melodyDone || required.includes(midi) || s.pendingLeft.length === required.length) return;
+    this.setState({ pendingLeft: required });
+  }
+
   /** Bỏ qua nốt hiện tại. */
   skip(time: number): void {
     const s = this.state;

@@ -53,7 +53,8 @@ src/core/            ← logic thuần TypeScript, KHÔNG import React; mọi th
                              "dòng tập" = bước cho PracticeEngine / TempoFollower + chỉ số nốt trên khuông (`staff` melody | accompaniment);
                              dấu lặng tay phải KHÔNG là bước (bước trước kéo tới bước kế) → bước ≠ nốt: tay trái / nốt phụ theo bước
                              (`leftHandOfSteps`, `melodyStepExtras(lesson, steps, …)`); đoạn dạo đầu chỉ tay trái (`hasLeadIn`, vd Canon trung cấp ô 1–4)
-                             không gán cho bước nào, Chờ hai tay bỏ nốt tay trái đánh theo dạo đầu (`isLeadInAccompanimentMidi`);
+                             không gán cho bước nào, Chờ hai tay bỏ nốt tay trái đánh theo dạo đầu (`isLeadInAccompanimentMidi`)
+                             và nốt dạo đầu ngoài bước 1 đếm lại tay trái của bước 1 (`PracticeEngine.leadInNote` — ô 1 Canon trùng nốt bước 1);
                              tay trái: mỗi nốt / hợp âm đệm một bước (nốt thấp nhất = nốt chính, còn lại chấm như phần tay trái),
                              micro → bỏ hợp âm (`skippedChords`), toàn hợp âm → không tập được, về tay phải; tay kia làm mờ
                              (`ScoreView dim`), nốt tay kia bỏ qua (`isMelodyMidi` / `isAccompanimentMidi`; bài Thư viện có tay trái theo bản in cao hơn nốt tay phải

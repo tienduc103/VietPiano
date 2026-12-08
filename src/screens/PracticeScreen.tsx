@@ -326,7 +326,11 @@ function Practice({ lesson, base }: { lesson: Lesson; base: Lesson }) {
       if (performModeRef.current) return perfRef.current.handleNoteOn(e);
       if (tempoModeRef.current) return void follower.handleOnset(e.source === 'microphone' ? e.time - MIC_LATENCY_MS : e.time);
       const before = engine.getState();
-      if (twoHandsRef.current && isLeadInAccompanimentMidi(lesson, before, e.midi)) return drop('lead-in');
+      if (twoHandsRef.current && isLeadInAccompanimentMidi(lesson, before, e.midi)) {
+        // Nốt tay trái ngoài bước 1 → phần tay trái đã ghi nhận là của ô dạo đầu, đếm lại (engine.leadInNote).
+        engine.leadInNote(e.midi);
+        return drop('lead-in');
+      }
       engine.handleNote(e.midi, e.time);
       tallyRef.current.record(before, engine.getState(), e.midi);
     };

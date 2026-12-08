@@ -292,6 +292,40 @@ describe('dấu lặng tay phải (Canon in D trung cấp: 4 ô dạo đầu ch�
     expect(engine.getState().wrong).toBe(1);
   });
 
+  it('Chờ nốt hai tay, chơi theo thứ tự thời gian như bản in (cả dạo đầu): không nốt nào bị tính sai', () => {
+    // Ô 1 dạo đầu rải đúng Rê3 Fa#3 La3 Rê4 như bước 1 (ô 5): trước đây bước 1 đủ tay trái từ ô dạo đầu,
+    // đánh Fa#5 là sang bước ngay → Fa#3, Rê4, La3 của ô 5 rơi sang bước sau thành 3 lỗi sai.
+    const events: { beat: number; midi: number; left: boolean }[] = [];
+    let beat = 0;
+    for (const n of canon.notes) {
+      if (!n.rest) for (const midi of [n.midi, ...(n.harmony ?? []).map((h) => h.midi)]) events.push({ beat, midi, left: false });
+      beat += DURATION_BEATS[n.duration];
+    }
+    beat = 0;
+    for (const c of canon.accompaniment!) {
+      for (const midi of c.midis) events.push({ beat, midi, left: true });
+      beat += DURATION_BEATS[c.duration];
+    }
+    for (const leftFirst of [true, false]) {
+      const sorted = [...events].sort((a, b) => a.beat - b.beat || (a.left === leftFirst ? -1 : 1) - (b.left === leftFirst ? -1 : 1));
+      const t = practiceTrack(canon, 'both', false)!;
+      const left = leftHandOfSteps(t, accompanimentByNote(canon))!;
+      const engine = new PracticeEngine(t.steps.map((s) => s.midis[0]), { ...DEFAULT_PRACTICE_CONFIG, twoHands: true }, melodyStepExtras(canon, t.steps, left, true));
+      let time = 1000;
+      const outcomes = sorted.map(({ midi }) => {
+        time += 300;
+        // Như màn Luyện tập.
+        if (isLeadInAccompanimentMidi(canon, engine.getState(), midi)) {
+          engine.leadInNote(midi);
+          return 'lead-in';
+        }
+        return engine.handleNote(midi, time);
+      });
+      expect(outcomes).not.toContain('wrong');
+      expect(engine.getState()).toMatchObject({ status: 'finished', wrong: 0 });
+    }
+  });
+
   it('tay trái đúng bản in (Rê4 / Si3 ở ô 1–12) vẫn tách được khỏi tay phải theo ô đang tập', () => {
     const D4 = 62;
     const B3 = 59;
