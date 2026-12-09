@@ -1139,3 +1139,11 @@ test('tay trái rộng hẹp theo từng nốt (Alberti, hợp âm, giữ): khu�
   await expect(page.getByTestId('hands-guide')).toHaveCount(1);
   await expect(page.getByTestId('expected-note')).toHaveCount(1);
 });
+
+test('link "?screen=practice&lesson=…" mở thẳng màn Luyện tập bài đó; mã bài sai → báo không tìm thấy', async ({ page }) => {
+  await page.goto('/?screen=practice&lesson=song-canon-in-d-intermediate');
+  await expect(page.getByText('Canon in D (trung cấp)').first()).toBeVisible();
+  await expect(page.getByTestId('expected-note')).toHaveCount(1);
+  await page.goto('/?screen=practice&lesson=khong-co-bai-nay');
+  await expect(page.getByText('Không tìm thấy bài học.')).toBeVisible();
+});

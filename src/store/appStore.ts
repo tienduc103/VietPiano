@@ -94,6 +94,9 @@ export function initialRoute(search = typeof location === 'undefined' ? '' : loc
   if (screen === 'five-finger') return { name: 'five-finger' };
   if (screen === 'coach') return { name: 'coach' };
   if (screen === 'technique') return { name: 'technique' };
+  // "?screen=practice&lesson=<mã bài>" — mở thẳng màn Luyện tập một bài (link gửi qua điện thoại); bài bài hát (song-*) ← về Thư viện bài hát.
+  const lesson = new URLSearchParams(search).get('lesson');
+  if (screen === 'practice' && lesson) return { name: 'practice', lessonId: lesson, ...(lesson.startsWith('song-') ? { fromSongs: true } : {}) };
   return { name: 'dashboard' };
 }
 
