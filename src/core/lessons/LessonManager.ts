@@ -1,4 +1,5 @@
 import { LESSONS } from './library';
+import { getLocalPianoLesson, isLocalPianoLessonId } from './localPianoLesson';
 import type { Lesson, LessonCategory } from './types';
 
 export const CATEGORY_LABELS: Record<LessonCategory, string> = {
@@ -14,13 +15,17 @@ export const CATEGORY_LABELS: Record<LessonCategory, string> = {
 export const CATEGORY_ORDER: LessonCategory[] = ['notes', 'scale', 'right-hand', 'left-hand', 'both-hands', 'kids', 'song'];
 
 export class LessonManager {
-  constructor(private readonly lessons: Lesson[] = LESSONS) {}
+  constructor(
+    private readonly lessons: Lesson[] = LESSONS,
+    private readonly localLesson: (id: string) => Lesson | undefined = () => undefined,
+  ) {}
 
   all(): Lesson[] {
     return this.lessons;
   }
 
   get(id: string): Lesson | undefined {
+    if (isLocalPianoLessonId(id)) return this.localLesson(id);
     return this.lessons.find((l) => l.id === id);
   }
 
@@ -45,4 +50,4 @@ export class LessonManager {
   }
 }
 
-export const lessonManager = new LessonManager();
+export const lessonManager = new LessonManager(LESSONS, getLocalPianoLesson);

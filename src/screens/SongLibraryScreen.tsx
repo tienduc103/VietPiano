@@ -1,5 +1,6 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import { lessonManager } from '../core/lessons/LessonManager';
+import { getLocalPianoLesson, LOCAL_PIANO_SONGS, saveLocalPianoLesson, type LocalPianoSong } from '../core/lessons/localPianoLesson';
 import type { Lesson } from '../core/lessons/types';
 import { useApp } from '../store/appStore';
 import { PinShortcutButton } from '../components/shortcuts/PinShortcutButton';
@@ -42,9 +43,13 @@ export function SongLibraryScreen() {
   const [query, setQuery] = useState('');
   const [exporting, setExporting] = useState<Lesson | null>(null);
   const closeExport = useCallback(() => setExporting(null), []);
-
   const needle = fold(query.trim());
   const shown = songs.filter((l) => FILTERS.find((f) => f.value === filter)!.match(l) && (!needle || fold(l.title).includes(needle)));
+  const referenceNeedle = needle.replace(/['’]/g, '');
+  const references = filter === 'all'
+    ? LOCAL_PIANO_SONGS.filter((song) => fold(`${song.title} ${song.artist ?? ''}`).replace(/['’]/g, '').includes(referenceNeedle))
+    : [];
+  const showReference = references.length > 0;
 
   return (
     <div className="h-full overflow-y-auto" data-testid="song-library">
@@ -90,13 +95,17 @@ export function SongLibraryScreen() {
           />
         </div>
 
-        {shown.length > 0 ? (
+        {references.map((song) => (
+          <LocalPianoSongCard key={song.id} song={song} onOpen={openLesson} />
+        ))}
+        {shown.length > 0 && (
           <div className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {shown.map((l) => (
               <LessonCard key={l.id} accent={ACCENTS[l.clef === 'grand' ? 0 : 1]} lesson={l} progress={progress[l.id]} onOpen={() => openLesson(l.id)} onExport={() => setExporting(l)} />
             ))}
           </div>
-        ) : (
+        )}
+        {shown.length === 0 && !showReference && (
           <p className="mt-10 text-center text-slate-500 dark:text-slate-400" data-testid="song-empty">
             Không tìm thấy bài nào.
           </p>
@@ -105,5 +114,58 @@ export function SongLibraryScreen() {
       </div>
       {exporting && <ScoreExportDialog lesson={exporting} labelStyle={labelStyle} onClose={closeExport} />}
     </div>
+  );
+}
+
+/** Thẻ bài có bản quyền: nhập tệp MIDI piano của người học, lưu trên thiết bị, rồi mở Luyện tập. */
+function LocalPianoSongCard({ song, onOpen }: { song: LocalPianoSong; onOpen: (id: string) => void }) {
+  const midiPicker = useRef<HTMLInputElement>(null);
+  const [importing, setImporting] = useState(false);
+  const [midiError, setMidiError] = useState('');
+  const localLesson = getLocalPianoLesson(song.id);
+
+  async function importMidi(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = '';
+    if (!file || importing) return;
+    setImporting(true);
+    setMidiError('');
+    try {
+      const { importPianoMidi } = await import('../core/lessons/importPianoMidi');
+      const lesson = importPianoMidi(await file.arrayBuffer(), { id: song.id, title: song.title });
+      saveLocalPianoLesson(lesson);
+      onOpen(lesson.id);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : '';
+      setMidiError(message ? `Không thể nhập MIDI. ${message}` : 'Không thể đọc tệp MIDI này.');
+    } finally {
+      setImporting(false);
+    }
+  }
+
+  const linkClass = 'inline-flex min-h-12 items-center font-semibold text-indigo-700 underline dark:text-indigo-300';
+  return (
+    <article className="mt-5 rounded-xl bg-white p-4 ring-1 ring-slate-200/90 dark:bg-slate-900 dark:ring-slate-700" data-testid={`local-song-${song.slug}`}>
+      <h2 className="font-bold">{song.title}{song.artist ? ` · ${song.artist}` : ''}</h2>
+      <p className="text-sm text-slate-600 dark:text-slate-400">
+        {localLesson ? 'Bản MIDI đã lưu trên thiết bị này.' : 'Chọn tệp MIDI piano của bạn để luyện tập ngay trên thiết bị này.'}
+      </p>
+      <div className="mt-3 flex flex-wrap gap-2">
+        {localLesson && (
+          <Button variant="primary" onClick={() => onOpen(localLesson.id)}>Luyện tập</Button>
+        )}
+        <Button variant={localLesson ? 'ghost' : 'primary'} disabled={importing} onClick={() => midiPicker.current?.click()}>
+          {importing ? 'Đang đọc MIDI…' : localLesson ? 'Đổi tệp MIDI' : 'Nhập tệp MIDI'}
+        </Button>
+        <input ref={midiPicker} type="file" accept=".mid,.midi,audio/midi" onChange={importMidi} data-testid={`piano-midi-file-${song.slug}`} hidden />
+      </div>
+      {midiError && <p role="alert" className="mt-2 text-sm text-rose-700 dark:text-rose-300">{midiError}</p>}
+      {(song.scoreUrl || song.midiUrl) && (
+        <div className="mt-2 flex flex-wrap gap-x-4">
+          {song.scoreUrl && <a href={song.scoreUrl} target="_blank" rel="noreferrer" className={linkClass}>Xem bản piano dễ</a>}
+          {song.midiUrl && <a href={song.midiUrl} target="_blank" rel="noreferrer" className={linkClass}>Xem bản MIDI piano</a>}
+        </div>
+      )}
+    </article>
   );
 }
