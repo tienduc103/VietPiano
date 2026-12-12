@@ -47,7 +47,7 @@ export function SongLibraryScreen() {
   const shown = songs.filter((l) => FILTERS.find((f) => f.value === filter)!.match(l) && (!needle || fold(l.title).includes(needle)));
   const referenceNeedle = needle.replace(/['’]/g, '');
   const references = filter === 'all'
-    ? LOCAL_PIANO_SONGS.filter((song) => fold(`${song.title} ${song.artist ?? ''}`).replace(/['’]/g, '').includes(referenceNeedle))
+    ? LOCAL_PIANO_SONGS.filter((song) => !lessonManager.get(song.personalId) && fold(`${song.title} ${song.artist ?? ''}`).replace(/['’]/g, '').includes(referenceNeedle))
     : [];
   const showReference = references.length > 0;
 

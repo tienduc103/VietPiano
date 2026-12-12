@@ -17,6 +17,7 @@ Không backend, không gửi âm thanh lên mạng, chạy offline. Tuỳ chọn
 | `npm run icons` | Sinh lại icon PNG từ `public/favicon.svg` |
 | `npm run release` | Phát hành: tăng `VERSION`, commit riêng file đó + tag (`-- --dry-run`, `-- --no-git`) |
 | `npm run voice` | Tạo mp3 giọng cô giáo còn thiếu (cần `pip install edge-tts`; `-- --dry-run`, `-- --prune`) — chạy lại sau khi sửa câu / nội dung bài |
+| `npm run personal:midi` | Chuyển tệp MIDI thành bài cá nhân chạy sẵn (`personal/`, không commit, không có trên GitHub Pages) — `-- <tệp.mid> --id my-<tên> --title "Tên"` |
 | `npm run perflog` | TẠM THỜI: máy ghi Nhật ký Biểu diễn chạy riêng (cổng 8790) cho máy mở app từ GitHub Pages; server dev / preview đã có sẵn `<base>__vplog` → `logs/perform-log/` (docs/perform-log.md) |
 
 Kiểm tra trước khi báo xong việc:

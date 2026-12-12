@@ -1380,9 +1380,10 @@ const repertoireDefs: LessonDef[] = REPERTOIRE_DEFS.map((r) => {
  * Bài cá nhân (`personal/*.ts`, đã .gitignore — xem personal/README.md): bài người dùng tự nhập để tập riêng trên máy,
  * KHÔNG commit, KHÔNG có trên bản deploy (GitHub Actions build từ repo nên không thấy file). Mỗi file `export const lessons: LessonDef[]`.
  */
-function loadPersonal(): Record<string, { lessons?: LessonDef[] }> {
+type PersonalModule = { lessons?: LessonDef[]; parsedLessons?: Lesson[] };
+function loadPersonal(): Record<string, PersonalModule> {
   try {
-    return import.meta.glob<{ lessons?: LessonDef[] }>('./personal/*.ts', { eager: true });
+    return import.meta.glob<PersonalModule>('./personal/*.ts', { eager: true });
   } catch {
     return {}; // chạy ngoài Vite (Playwright / script Node): không có import.meta.glob → không có bài cá nhân
   }
@@ -1391,12 +1392,17 @@ const personalModules = loadPersonal();
 const personalDefs: LessonDef[] = Object.keys(personalModules)
   .sort()
   .flatMap((k) => personalModules[k].lessons ?? []);
+/** Bài cá nhân đã ở dạng nốt (`parsedLessons`, sinh bởi `npm run personal:midi` từ tệp MIDI). */
+const personalParsed: Lesson[] = Object.keys(personalModules)
+  .sort()
+  .flatMap((k) => personalModules[k].parsedLessons ?? []);
 
 const parsed: Lesson[] = [...defs, ...repertoireDefs, ...personalDefs].map(({ notation, accompanimentNotation, ...rest }) => ({
   ...rest,
   notes: parseNotes(notation),
   ...(accompanimentNotation ? { accompaniment: parseAccompaniment(accompanimentNotation) } : {}),
 }));
+parsed.push(...personalParsed);
 
 /** Bản phối nhiều cấp độ (`arrangements/`) đứng ngay sau bài một bè cùng tên trong thư viện. */
 function insertAfter(list: Lesson[], id: string, extra: Lesson[]): Lesson[] {

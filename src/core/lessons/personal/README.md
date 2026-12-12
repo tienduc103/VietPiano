@@ -26,6 +26,15 @@ export const lessons: LessonDef[] = [
 ];
 ```
 
+## Từ tệp MIDI
+
+```
+npm run personal:midi -- "<đường dẫn tệp.mid>" --id my-sleeping-city --title "Sleeping City" [--tempo 72] [--difficulty 3]
+```
+
+Ghi `personal/<id>.ts` (xuất `parsedLessons`, bài đã ở dạng nốt). Mã `my-sleeping-city` / `my-im-not-the-only-one` khớp
+`personalId` trong `localPianoLesson.ts` → thẻ "Nhập tệp MIDI" của bài đó tự ẩn, bài nằm sẵn trong Thư viện bài hát.
+
 `lessons.test.ts` kiểm tra luôn cả bài cá nhân (đủ phách mỗi ô, MIDI 36–88).
 
 Lưu ý: Vitest lưu cache bản biên dịch của `library.ts` (`node_modules/.vitest-cache`) — thêm / xoá file ở đây mà test chưa thấy

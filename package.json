@@ -15,7 +15,8 @@
     "icons": "node scripts/generate-icons.mjs",
     "release": "node scripts/release.ts",
     "voice": "node scripts/voice.ts",
-    "perflog": "node scripts/perform-log-server.ts"
+    "perflog": "node scripts/perform-log-server.ts",
+    "personal:midi": "node scripts/personal-midi.ts"
   },
   "author": "",
   "license": "UNLICENSED",

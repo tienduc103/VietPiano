@@ -1,6 +1,10 @@
-import { Midi } from '@tonejs/midi';
+import * as tonejsMidi from '@tonejs/midi';
 import { midiToName } from '../music/notes';
 import { DURATION_BEATS, measureLength, REST_PITCH, type Duration, type Lesson } from './types';
+
+// @tonejs/midi là gói CommonJS: trình duyệt (Vite) có export Midi, Node (`npm run personal:midi`) chỉ có `default`.
+const { Midi } = ((tonejsMidi as { default?: typeof tonejsMidi }).default ?? tonejsMidi);
+type Midi = InstanceType<typeof Midi>;
 
 const UNITS_PER_BEAT = 4;
 const DURATIONS = (Object.keys(DURATION_BEATS) as Duration[]).sort((a, b) => DURATION_BEATS[b] - DURATION_BEATS[a]);

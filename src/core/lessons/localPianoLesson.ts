@@ -10,6 +10,8 @@ export type LocalPianoSong = {
   scoreUrl?: string;
   midiUrl?: string;
   storageKey: string;
+  /** Mã bài cá nhân (`personal/`, `npm run personal:midi`) — có bài này thì thẻ nhập MIDI ẩn, bài chạy sẵn. */
+  personalId: string;
 };
 
 export const LOCAL_PIANO_SONGS: readonly LocalPianoSong[] = [
@@ -21,12 +23,14 @@ export const LOCAL_PIANO_SONGS: readonly LocalPianoSong[] = [
     scoreUrl: 'https://www.sheetmusicplus.com/en/product/i-m-not-the-only-one-20059920.html',
     midiUrl: 'https://synthesiagame.com/store/Song/90',
     storageKey: 'vietpiano.piano-midi.im-not-the-only-one.v1',
+    personalId: 'my-im-not-the-only-one',
   },
   {
     slug: 'sleeping-city',
     id: 'song-sleeping-city-local',
     title: 'Sleeping City',
     storageKey: 'vietpiano.piano-midi.sleeping-city.v1',
+    personalId: 'my-sleeping-city',
   },
 ];
 
