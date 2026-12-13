@@ -126,7 +126,12 @@ describe('thư viện bài học', () => {
   it.each(LESSONS.map((l) => [l.id, l] as const))('%s: mọi ô nhịp đầy đủ phách', (_id, lesson) => {
     const full = measureLength(lesson.timeSignature);
     const measures = splitMeasures(lesson.notes, full, lesson.pickup);
-    measures.forEach((m, i) => expect(m.beats).toBeCloseTo(i === 0 && lesson.pickup ? lesson.pickup : full, 9));
+    // Có nhịp lấy đà: ô cuối được phép chỉ còn phần bù cho ô lấy đà (cách in chuẩn, vd "German folk song" sách PPS).
+    const last = measures.length - 1;
+    measures.forEach((m, i) => {
+      if (i === last && lesson.pickup && Math.abs(m.beats - (full - lesson.pickup)) < 1e-9) return;
+      expect(m.beats).toBeCloseTo(i === 0 && lesson.pickup ? lesson.pickup : full, 9);
+    });
   });
 
   it.each(LESSONS.map((l) => [l.id, l] as const))('%s: nốt nằm trong tầm nhận diện micro; mở đầu bằng dấu lặng chỉ ở bài có tay trái chơi', (_id, lesson) => {
@@ -377,9 +382,9 @@ describe('thư viện bài học', () => {
       expect(repertoire).toHaveLength(50);
       const home = lessonManager.byCategory().flatMap((g) => g.lessons);
       expect(home.filter((l) => l.repertoire)).toEqual([]);
-      // 38 bài hát + 3 bản phối Happy Birthday (Cơ bản / Trung cấp / Nâng cao).
-      expect(home.filter((l) => l.category === 'song')).toHaveLength(41);
-      expect(lessonManager.songs()).toHaveLength(91);
+      // 39 bài hát + 3 bản phối Happy Birthday (Cơ bản / Trung cấp / Nâng cao).
+      expect(home.filter((l) => l.category === 'song')).toHaveLength(42);
+      expect(lessonManager.songs()).toHaveLength(92);
     });
 
     it.each(repertoire.map((l) => [l.id, l] as const))('%s: khuông đôi hai tay, có nguồn, chọn được tay, tập được tay trái, pedal đủ dùng', (_id, l) => {
@@ -475,6 +480,17 @@ describe('bài chép theo sách PPS — đúng từng nốt bản in', () => {
     expect(play('song-melody-of-dreams')).toEqual([
       ...q('C4 D4 E4 C4'), ...q('D4 E4 F4 R'), ...q('D4 E4 F4 D4'), ...q('E4 F4 G4 R'),
       ...q('C4 D4 E4 C4'), ...q('D4 E4 F4 R'), ...q('G4 F4 E4 D4'), 'C4/w',
+    ]);
+  });
+
+  it('"2. German folk song": 3/4, lấy đà Mi–Fa móc đơn, kết Fa – Si3 – Si3 | Đô nốt trắng', () => {
+    const lesson = LESSONS.find((l) => l.id === 'song-german-folk-3-4')!;
+    expect(lesson.timeSignature).toEqual([3, 4]);
+    expect(lesson.pickup).toBe(1);
+    const phrase = ['G4/q', 'E4/q', 'E4/q', 'E4/q', 'D4/q', 'D4/8', 'E4/8'];
+    expect(play('song-german-folk-3-4')).toEqual([
+      'E4/8', 'F4/8', ...phrase, 'F4/q', 'D4/q', 'A4/q', 'G4/h', 'E4/8', 'F4/8',
+      ...phrase, 'F4/q', 'B3/q', 'B3/q', 'C4/h',
     ]);
   });
 

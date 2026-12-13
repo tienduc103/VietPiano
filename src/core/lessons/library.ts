@@ -697,6 +697,25 @@ const defs: LessonDef[] = [
       'C4 D4 E4 C4 | D4 E4 F4 R | G4 F4 E4 D4 | C4/w',
   },
   {
+    id: 'song-german-folk-3-4',
+    title: 'Dân ca Đức nhịp 3/4 (German folk song)',
+    description: 'Nhịp 3/4 có hai móc đơn lấy đà Mi – Fa. Đếm "1 – 2 – 3", hai câu giống nhau ở đầu, câu sau xuống Si rồi về Đô.',
+    category: 'song',
+    clef: 'treble',
+    timeSignature: [3, 4],
+    pickup: 1,
+    difficulty: 1,
+    hand: 'right',
+    tempo: 80,
+    source: 'Dân ca Đức (German folk song) — phạm vi công cộng; sách PPS bài số 2, chép theo bản in.',
+    // Đúng bản in (đo vị trí đầu nốt bằng pixel): lấy đà Mi–Fa móc đơn, ô 2 và 6 kết bằng Rê–Mi móc đơn,
+    // câu 2 kết Fa – Si3 – Si3 | Đô nốt trắng; sắc thái f ở nốt đầu; bản in không ghi ngón.
+    notation:
+      'E4/8 F4/8 | G4 E4 E4 | E4 D4 D4/8 E4/8 | F4 D4 A4 | G4/h E4/8 F4/8 | ' +
+      'G4 E4 E4 | E4 D4 D4/8 E4/8 | F4 B3 B3 | C4/h',
+    dynamics: [{ index: 0, mark: 'f' }],
+  },
+  {
     id: 'song-mary-lamb-alternating',
     title: 'Chú cừu nhỏ của bạn Mary (hai tay thay phiên)',
     description: 'Tay phải hát câu đầu trên khuông Sol, tay trái hát câu sau thấp hơn một quãng tám trên khuông Fa.',

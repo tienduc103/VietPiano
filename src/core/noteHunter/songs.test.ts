@@ -22,7 +22,11 @@ describe('thư viện bài Săn nốt', () => {
     for (const s of songs) {
       const measures = splitMeasures(s.lesson.notes, measureLength(s.timeSignature), s.lesson.pickup);
       const full = measureLength(s.timeSignature);
-      measures.slice(s.lesson.pickup ? 1 : 0).forEach((m) => expect(m.beats, `${s.songId}`).toBeCloseTo(full));
+      const pickup = s.lesson.pickup;
+      // Có nhịp lấy đà: ô cuối được phép chỉ còn phần bù cho ô lấy đà (cách in chuẩn).
+      const body = measures.slice(pickup ? 1 : 0);
+      if (pickup && body.length && Math.abs(body[body.length - 1].beats - (full - pickup)) < 1e-9) body.pop();
+      body.forEach((m) => expect(m.beats, `${s.songId}`).toBeCloseTo(full));
       expect(s.measureCount).toBe(measures.length);
       s.notes.forEach((n, i) => {
         expect(n.index).toBe(i);
